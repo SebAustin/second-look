@@ -188,7 +188,8 @@ export function UploadPanel() {
             multiples={state.result.multiples}
           />
           <p className={styles.note}>
-            The Medicare limits, pairs and rates used here are still illustrative demo values, not Medicare data.
+            Checked against Medicare practitioner rules and physician fee schedule rates, which private insurers are not
+            bound by. The sources of the Reference Data are listed on the home page.
           </p>
           <button
             type="button"

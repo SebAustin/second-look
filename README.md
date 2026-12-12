@@ -20,6 +20,15 @@ pnpm dev
 
 Then open http://localhost:3000. `pnpm test` runs the audit and letter tests.
 
+## Reference Data
+
+Without any data the app runs on illustrative tables and says so on the page. To use real Medicare tables:
+
+1. Put the CMS zip files in `data/raw/`: a PFS Relative Value File (for example RVU26D), the practitioner MUE table, and the four practitioner PTP edit files. CMS asks you to accept an AMA licence for the PTP files; download them yourself.
+2. Run `pnpm reference-data`. It writes `data/reference-data.json` and reports which tables it found.
+
+Neither the raw files nor the snapshot is committed (see [docs/adr/0002](docs/adr/0002-no-licensed-code-data-in-the-repository.md)). The page footer always states where each table came from.
+
 ## Use it from an agent (MCP)
 
 The app is also an MCP server (Streamable HTTP, stateless) at `/mcp`:

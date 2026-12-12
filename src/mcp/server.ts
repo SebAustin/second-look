@@ -4,16 +4,21 @@ import { InvalidLineItemsError, auditLineItems } from "@/audit/audit";
 import type { Finding, LineItem } from "@/audit/types";
 import { draftLetter } from "@/letter/draft-letter";
 import { formatUsd, totalInQuestion } from "@/letter/letter";
-import { SAMPLE_REFERENCE_DATA } from "@/samples/sample-bills";
+import { getReferenceData } from "@/reference-data/reference-data";
 
 /**
  * Second Look as an MCP server: the same audit and letter the web app uses, for other agents.
  * Both tools take Line Items, so a letter can only ever be built from Findings this server produced.
  */
 
-const REFERENCE_NOTE =
-  "Checks apply Medicare coding rules and rates, which private insurers are not bound by. " +
-  "This demo server uses illustrative reference values, not a Medicare data snapshot. Not legal or medical advice.";
+const referenceNote = (): string => {
+  const { provenance } = getReferenceData();
+  return (
+    "Checks apply Medicare practitioner coding rules and rates, which private insurers are not bound by. " +
+    `Rates: ${provenance.rates}. Units limits: ${provenance.unitLimits}. Coding pairs: ${provenance.codingPairs}. ` +
+    "Not legal or medical advice."
+  );
+};
 
 const LineItemInput = z.object({
   code: z.string().trim().min(1).max(12).describe("Procedure code exactly as printed on the bill (CPT or HCPCS), e.g. 99284 or J1885"),
@@ -75,12 +80,12 @@ export function createSecondLookServer(): McpServer {
     },
     async ({ lineItems }) => {
       try {
-        const findings = auditLineItems(toLineItems(lineItems), SAMPLE_REFERENCE_DATA);
+        const findings = auditLineItems(toLineItems(lineItems), getReferenceData().forLineItems(lineItems));
         const structuredContent = {
           findings: describeFindings(findings),
           totalErrors: formatUsd(totalInQuestion(findings.filter((finding) => finding.kind === "error"))),
           totalNegotiable: formatUsd(totalInQuestion(findings.filter((finding) => finding.kind === "negotiable"))),
-          note: REFERENCE_NOTE,
+          note: referenceNote(),
         };
         return { ...text(JSON.stringify(structuredContent, null, 2)), structuredContent };
       } catch (error) {
@@ -114,14 +119,14 @@ export function createSecondLookServer(): McpServer {
     },
     async ({ lineItems, contest, provider, accountNumber, billDate }) => {
       try {
-        const findings = auditLineItems(toLineItems(lineItems), SAMPLE_REFERENCE_DATA);
+        const findings = auditLineItems(toLineItems(lineItems), getReferenceData().forLineItems(lineItems));
         const unknown = contest.filter((index) => index >= findings.length);
         if (unknown.length > 0) {
           return failure(`No finding at index ${unknown.join(", ")}. The audit of these line items produced ${findings.length} finding(s).`);
         }
         const chosen = [...new Set(contest)].sort((a, b) => a - b).map((index) => findings[index]);
         const drafted = await draftLetter({ provider, accountNumber, billDate, findings: chosen });
-        const structuredContent = { ...drafted, note: `${REFERENCE_NOTE} The patient decides whether to send this letter.` };
+        const structuredContent = { ...drafted, note: `${referenceNote()} The patient decides whether to send this letter.` };
         return { ...text(drafted.letter), structuredContent };
       } catch (error) {
         if (error instanceof InvalidLineItemsError) return failure(error.message);

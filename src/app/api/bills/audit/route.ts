@@ -3,7 +3,7 @@ import type { Finding } from "@/audit/types";
 import { SubmittedLineItems } from "@/bill-reader/schema";
 import { fail, ok } from "@/lib/api-envelope";
 import { isRateLimited } from "@/lib/rate-limit";
-import { SAMPLE_REFERENCE_DATA } from "@/samples/sample-bills";
+import { getReferenceData } from "@/reference-data/reference-data";
 
 /** Runs the four Checks on the Line Items the patient confirmed. Deterministic; no model involved. */
 
@@ -39,7 +39,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const referenceData = SAMPLE_REFERENCE_DATA;
+    const referenceData = getReferenceData().forLineItems(lineItems.data);
     const multiples = Object.fromEntries(
       lineItems.data.flatMap((lineItem) => {
         const multiple = medicareMultiple(lineItem, referenceData);

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { crossCheckRates } from "@/cross-check/cross-check";
 import { fail, ok } from "@/lib/api-envelope";
 import { isRateLimited } from "@/lib/rate-limit";
-import { SAMPLE_REFERENCE_DATA } from "@/samples/sample-bills";
+import { getReferenceData } from "@/reference-data/reference-data";
 
 /**
  * Cross-Checks the Medicare rate behind Negotiable Findings against a live source found through Wellknown.
@@ -30,8 +30,9 @@ export async function POST(request: Request): Promise<Response> {
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return fail("There was nothing to cross-check.", 400);
 
+  const { medicareRatesCents } = getReferenceData().forLineItems([]);
   const queries = body.data.flatMap((item) => {
-    const referenceRateCents = SAMPLE_REFERENCE_DATA.medicareRatesCents[item.code];
+    const referenceRateCents = medicareRatesCents[item.code];
     return referenceRateCents === undefined ? [] : [{ ...item, referenceRateCents }];
   });
   return ok(await crossCheckRates(queries));

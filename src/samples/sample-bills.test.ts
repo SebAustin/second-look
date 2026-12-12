@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { auditLineItems } from "@/audit/audit";
-import { SAMPLE_BILLS, SAMPLE_REFERENCE_DATA } from "./sample-bills";
+import { SAMPLE_BILLS, ILLUSTRATIVE_REFERENCE_DATA } from "./sample-bills";
 
 const checksFor = (billId: string) => {
   const bill = SAMPLE_BILLS.find((sample) => sample.id === billId);
   if (!bill) throw new Error(`No sample Bill called ${billId}`);
-  return auditLineItems(bill.lineItems, SAMPLE_REFERENCE_DATA).map((finding) => finding.check);
+  return auditLineItems(bill.lineItems, ILLUSTRATIVE_REFERENCE_DATA).map((finding) => finding.check);
 };
 
 describe("sample Bills", () => {

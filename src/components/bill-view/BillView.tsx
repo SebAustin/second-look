@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { auditLineItems, medicareMultiple } from "@/audit/audit";
 import { DisputeDesk } from "@/components/dispute/DisputeDesk";
-import { SAMPLE_BILLS, SAMPLE_REFERENCE_DATA, type SampleBill } from "@/samples/sample-bills";
+import { getReferenceData } from "@/reference-data/reference-data";
+import { SAMPLE_BILLS, type SampleBill } from "@/samples/sample-bills";
 import styles from "./bill-view.module.css";
 
 /** The whole page for one Bill: masthead, sample picker, audited ledger. */
 export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
-  const findings = auditLineItems(bill.lineItems, SAMPLE_REFERENCE_DATA);
+  const { forLineItems, provenance } = getReferenceData();
+  const referenceData = forLineItems(bill.lineItems);
+  const findings = auditLineItems(bill.lineItems, referenceData);
   const multiples = Object.fromEntries(
     bill.lineItems.flatMap((lineItem) => {
-      const multiple = medicareMultiple(lineItem, SAMPLE_REFERENCE_DATA);
+      const multiple = medicareMultiple(lineItem, referenceData);
       return multiple === undefined ? [] : [[lineItem.id, multiple]];
     }),
   );
@@ -49,9 +52,13 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
 
       <footer className={styles.footer}>
         <p>
-          Sample bills are invented, and the Medicare limits, pairs and rates behind them are illustrative values, not
-          Medicare data. Second Look applies Medicare coding rules, which private insurers are not bound by. It
-          is not legal or medical advice.
+          Sample bills are invented. Reference Data behind the Checks: Medicare rates from {provenance.rates}; units limits
+          from {provenance.unitLimits}; coding pairs from {provenance.codingPairs}.
+        </p>
+        <p>
+          Second Look applies Medicare practitioner coding rules and physician fee schedule rates. Private insurers are not
+          bound by them, and a hospital&apos;s own facility charges follow different schedules. It is not legal or medical
+          advice.
         </p>
       </footer>
     </div>

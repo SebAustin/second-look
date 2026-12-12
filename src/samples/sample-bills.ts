@@ -24,16 +24,16 @@ const lineItem = (id: string, code: string, label: string, amountCents: number, 
 });
 
 const EMERGENCY_VISIT: readonly LineItem[] = [
-  lineItem("l1", "99284", "Emergency department visit", 184_500),
+  lineItem("l1", "99284", "Emergency department visit", 52_000),
   lineItem("l2", "71046", "Chest imaging", 41_200),
   lineItem("l3", "85025", "Blood cell test", 9_800),
   lineItem("l4", "80053", "Blood chemistry test", 21_400),
-  lineItem("l5", "96374", "Medication given by vein", 38_900),
+  lineItem("l5", "96374", "Medication given by vein", 16_500),
   lineItem("l6", "J1885", "Anti-inflammatory injection", 6_400, 2),
 ];
 
 const HOSPITAL = {
-  provider: "Lakeshore General Hospital (sample)",
+  provider: "Lakeshore Emergency Physicians (sample)",
   patient: "Jordan Avery (sample patient)",
   billDate: "2026-11-21",
 } as const;
@@ -50,7 +50,7 @@ export const SAMPLE_BILLS: readonly SampleBill[] = [
       EMERGENCY_VISIT[3],
       lineItem("l4b", "82947", "Blood sugar test", 4_800),
       EMERGENCY_VISIT[4],
-      lineItem("l6", "J1885", "Anti-inflammatory injection", 25_600, 8),
+      lineItem("l6", "J1885", "Anti-inflammatory injection", 38_400, 12),
     ],
   },
   {
@@ -77,17 +77,10 @@ export const DEFAULT_SAMPLE_BILL = SAMPLE_BILLS[0];
  * Medicare data: the real snapshot is built by the fetch script and is never
  * committed (ADR 0002).
  */
-export const SAMPLE_REFERENCE_DATA: ReferenceData = {
+export const ILLUSTRATIVE_REFERENCE_DATA: ReferenceData = {
   snapshotDate: "2026-10-01",
   unitLimits: { J1885: { maxUnits: 4, basis: "date" } },
   codingPairs: [{ columnOne: "80053", columnTwo: "82947", effectiveDate: "2020-01-01", modifierIndicator: 0 }],
-  medicareRatesCents: {
-    "99284": 40_000,
-    "71046": 3_400,
-    "85025": 2_500,
-    "80053": 6_000,
-    "82947": 1_200,
-    "96374": 9_000,
-    J1885: 1_000,
-  },
+  // Lab and drug codes have no physician fee schedule rate, so they carry none here either.
+  medicareRatesCents: { "99284": 12_000, "71046": 3_400, "96374": 3_800 },
 };
