@@ -2,21 +2,21 @@
 
 Status: ready-for-agent
 
-Every medical bill deserves a second look: provable errors found, dispute letter drafted, you decide what to send.
+Every medical bill deserves a second look. Second Look finds provable errors and drafts a dispute letter, and the patient decides what to send.
 
 Entry for Agent Stack 48 (lablab.build), team `los-elegantes`. Track 01, Specialized AI Agents. Submission closes **Dec 13, 2026, 10:00 AM CST**.
 
-## Problem Statement
+## Problem statement
 
 A patient who receives an itemized medical bill has no practical way to tell whether it is correct. The codes are opaque, the prices have no visible reference point, and the rules that say two charges should have been one are published in files no patient will ever open. Billing mistakes that a coder would spot in minutes go unchallenged because the patient cannot name them, and a patient who says "this seems high" gets nowhere with a billing office.
 
 ## Solution
 
-The patient uploads a Bill. Second Look reads it into Line Items and shows them for correction. It then runs four fixed Checks against Medicare Reference Data and marks each Finding on the Bill like a note in a ledger margin, with the Evidence that proves it. Findings are either an Error (the Bill contradicts itself or a coding rule) or Negotiable (a lawful charge far above the Medicare rate). The patient picks the Findings worth contesting and gets a Dispute Letter to copy or download. The patient sends it; Second Look never does.
+The patient uploads a Bill. Second Look reads it into Line Items and shows them for correction. It then runs four fixed Checks against Medicare Reference Data and marks each Finding on the Bill like a note in a ledger margin, with the Evidence that proves it. Findings are either an Error (the Bill contradicts itself or a coding rule) or Negotiable (a lawful charge far above the Medicare rate). The patient picks the Findings worth contesting and gets a Dispute Letter to copy or download. Only the patient sends it.
 
 The same audit is available to other agents through an MCP server.
 
-## User Stories
+## User stories
 
 1. As a patient, I want to upload a PDF or photo of my Bill, so that I don't have to type it in.
 2. As a patient, I want to try the tool on a sample Bill, so that I can see what it does before sharing my own.
@@ -52,37 +52,37 @@ The same audit is available to other agents through an MCP server.
 32. As someone running the project, I want one script that fetches and trims the Reference Data after I accept its licence, so that no licensed data lives in the repository.
 33. As someone running the project, I want the price threshold in one named constant, so that I can change it without hunting.
 
-## Implementation Decisions
+## Implementation decisions
 
-- **One Next.js and TypeScript application.** The web interface, the audit endpoint and the MCP server live in one app and one repository.
-- **Audit module (the core).** A pure function from Line Items and Reference Data to Findings. No network, no model, no clock. It owns the four Checks: Duplicate, Unbundling, Price Outlier, Quantity Anomaly. See ADR 0001.
+- The whole product is one Next.js and TypeScript application. The web interface, the audit endpoint and the MCP server live in one app and one repository.
+- The audit module is the core. It is a pure function from Line Items and Reference Data to Findings, and it uses no network, model or clock. It owns the four Checks (Duplicate, Unbundling, Price Outlier, Quantity Anomaly). See ADR 0001.
   - Duplicate: same code, same service date, same modifiers, on two or more Line Items.
   - Unbundling: a pair of codes on the same date that the correct-coding table lists, where the pair is active on the service date. If the table allows a modifier to override the pair and the Bill carries one, no Finding.
   - Quantity Anomaly: units above the published limit for the code. Codes with no published limit are skipped.
   - Price Outlier: charge per unit at or above a threshold multiple of the national Medicare rate. Threshold is one named constant, initially 5. The multiple is reported for every Line Item that has a rate.
   - Each Finding carries its kind (Error or Negotiable), the Line Items involved, the amount in question, and Evidence naming the Reference Data row and snapshot date.
-- **Bill reader.** A Claude model with vision turns the extracted document into structured Line Items, validated against a schema. It also classifies the document as an itemized Bill, a summary bill, an Explanation of Benefits, or something else; only the first proceeds. The model is configurable by environment variable.
-- **Review step.** Extracted Line Items are shown in an editable table. Checks run only on what the patient confirmed.
-- **Sandbox step (Sandcovery).** The uploaded file is opened only inside an ephemeral sandbox with network egress denied and a short time limit. Text and page images come out; the sandbox is destroyed. The Sandbox Receipt records provider, creation and teardown. Uploads are held in memory only and never written to storage.
-- **Cross-Check (Wellknown).** For each Negotiable Finding, the app asks the Wellknown index for a live Medicare-rate source, calls it, and records one of: confirmed, disagreed, unavailable. Third-party responses are treated as untrusted data. See ADR 0003.
-- **Dispute Letter writer.** The model words a letter from the Findings the patient selected. It receives Findings, not the Bill, and may not introduce claims that are not in them. Output is text the patient can edit, copy and download.
-- **MCP server.** Streamable HTTP route with two tools: `audit_line_items` and `draft_dispute_letter`. Listed in the Wellknown index once it has a public URL.
-- **Reference Data.** A fetch-and-trim script builds a dated snapshot limited to the codes used in demos. The snapshot is git-ignored. CPT descriptions are never shown; category labels are our own. Letter-prefixed code descriptions may come from the NLM HCPCS API. See ADR 0002.
-- **Hosting (BoxLite Cloud).** The app runs in one long-lived box with a public HTTPS URL. BoxLite's docs disagree on whether that URL works directly in a browser, so this is tested first. If it does not, the web app moves to Vercel and the MCP endpoint stays on BoxLite.
-- **Interface.** A light, editorial "annotated ledger": the Bill as a paper-like table, Findings as margin notes in two colours, a serif for headings, a monospace for codes and amounts. Design tokens as CSS custom properties. A panel shows what each sponsor technology did during the audit.
-- **Secrets.** Anthropic, Sandcovery, BoxLite and optional Wellknown keys come from environment variables. An example file lists the names; no values are committed.
-- **Sample Bills.** Three synthetic Bills: one clean, one with each kind of Finding, one with legitimate repeats that must produce no Finding.
+- The bill reader is a Claude model with vision that turns the extracted document into structured Line Items, validated against a schema. It also classifies the document as an itemized Bill, a summary bill, an Explanation of Benefits, or something else, and only the first proceeds. The model is configurable by environment variable.
+- In the review step, extracted Line Items are shown in an editable table. Checks run only on what the patient confirmed.
+- In the sandbox step (Sandcovery), the uploaded file is opened only inside an ephemeral sandbox with network egress denied and a short time limit. Text and page images come out, and the sandbox is destroyed. The Sandbox Receipt records provider, creation and teardown. Uploads are held in memory only and never written to storage.
+- The Cross-Check (Wellknown) runs for each Negotiable Finding. The app asks the Wellknown index for a live Medicare-rate source, calls it, and records one of three outcomes: confirmed, disagreed or unavailable. Third-party responses are treated as untrusted data. See ADR 0003.
+- The Dispute Letter writer is the model, which words a letter from the Findings the patient selected. It receives Findings, not the Bill, and may not introduce claims that are not in them. Output is text the patient can edit, copy and download.
+- The MCP server is a Streamable HTTP route with two tools, `audit_line_items` and `draft_dispute_letter`. It is listed in the Wellknown index once it has a public URL.
+- Reference Data comes from a fetch-and-trim script that builds a dated snapshot limited to the codes used in demos. The snapshot is git-ignored. CPT descriptions are never shown, and category labels are our own. Letter-prefixed code descriptions may come from the NLM HCPCS API. See ADR 0002.
+- Hosting is on BoxLite Cloud. The app runs in one long-lived box with a public HTTPS URL. BoxLite's docs disagree on whether that URL works directly in a browser, so this is tested first. If it does not, the web app moves to Vercel and the MCP endpoint stays on BoxLite.
+- The interface is a light, editorial "annotated ledger". The Bill is a paper-like table with Findings as margin notes in two colours, a serif for headings and a monospace for codes and amounts. Design tokens are CSS custom properties. A panel shows what each sponsor technology did during the audit.
+- Secrets (the Anthropic, Sandcovery, BoxLite and optional Wellknown keys) come from environment variables. An example file lists the names, and no values are committed.
+- There are three synthetic sample Bills: one clean, one with each kind of Finding, one with legitimate repeats that must produce no Finding.
 
-## Testing Decisions
+## Testing decisions
 
 - A good test here states a Bill and asserts the Findings. It never asserts how a Check is implemented.
-- **One seam: the audit module.** It is built test-first with full coverage of the four Checks, including: legitimate repeats with different modifiers, an overridable pair with and without the modifier, a pair that was deleted before the service date, a code with no published limit, a code with no rate, and the threshold boundary.
+- The one seam is the audit module. It is built test-first with full coverage of the four Checks, including legitimate repeats with different modifiers, an overridable pair with and without the modifier, a pair that was deleted before the service date, a code with no published limit, a code with no rate, and the threshold boundary.
 - Tests use a synthetic Reference Data fixture with invented codes, so they run without licensed data.
-- **One end-to-end test**: sample Bill to downloaded Dispute Letter, with the model and sponsor services stubbed.
+- There is one end-to-end test, from sample Bill to downloaded Dispute Letter, with the model and sponsor services stubbed.
 - No coverage target applies to the interface or integration glue. This is a deliberate departure from the usual 80% rule, agreed for the 27-hour build.
-- No prior art exists; the repository is new.
+- No prior art exists, because the repository is new.
 
-## Out of Scope
+## Out of scope
 
 - Sending anything to a provider or insurer.
 - Explanations of Benefits and "what I owe after insurance".
@@ -92,11 +92,11 @@ The same audit is available to other agents through an MCP server.
 - Diagnosis-code checks and medical-necessity review.
 - Model-generated Findings of any kind.
 
-## Further Notes
+## Further notes
 
-- **Prizes targeted** (there is no overall first place): BoxLite 1st to 3rd, Human+Tech Week ("Healthspan" and "Human+AI Collaboration & Trust"), Sandcovery, Wellknown. Judging criteria: technical execution, innovation, practical utility, demonstrated functionality.
-- **Field**: at least seven visible entries vet or sandbox MCP servers. Second Look stays out of that cluster.
-- **Submission needs**: public repository, demo URL, recorded video, cover image, slides, architecture write-up. The team leader records the video and submits.
-- **Time-boxed actions for the team leader**: claim Sandcovery credits before 6:00 PM CST on Dec 12; claim the BoxLite coupon; fill in the environment file.
-- **If time runs short, cut in this order**: the end-to-end test; PDF versions of the sample Bills (keep structured samples); the Wellknown listing of our own server; interface polish. Do not cut the sandbox step, the Cross-Check or the BoxLite deployment: each is the hook for a prize.
-- **Unverified**: the quality of the live Medicare-rate servers in the Wellknown index; exact column names in the CMS files; whether "Second Look" collides with an existing product or trademark.
+- Prizes targeted (there is no overall first place): BoxLite 1st to 3rd, Human+Tech Week ("Healthspan" and "Human+AI Collaboration & Trust"), Sandcovery, Wellknown. Judging criteria: technical execution, innovation, practical utility, demonstrated functionality.
+- The field: at least seven visible entries vet or sandbox MCP servers. Second Look stays out of that cluster.
+- Submission needs: public repository, demo URL, recorded video, cover image, slides, architecture write-up. The team leader records the video and submits.
+- Time-boxed actions for the team leader: claim Sandcovery credits before 6:00 PM CST on Dec 12; claim the BoxLite coupon; fill in the environment file.
+- If time runs short, cut in this order: the end-to-end test; PDF versions of the sample Bills (keep structured samples); the Wellknown listing of our own server; interface polish. Do not cut the sandbox step, the Cross-Check or the BoxLite deployment, because each is the hook for a prize.
+- Unverified: the quality of the live Medicare-rate servers in the Wellknown index; exact column names in the CMS files; whether "Second Look" collides with an existing product or trademark.

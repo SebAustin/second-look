@@ -3,7 +3,7 @@ import type { Proposal } from "./proposal";
 
 /**
  * A charge at this many times the Medicare rate, or more, is raised as Negotiable.
- * A judgment call, not a published standard: lower values flag most of a typical hospital Bill.
+ * This is a judgment call with no published standard behind it. Lower values flag most of a typical hospital Bill.
  */
 export const PRICE_OUTLIER_THRESHOLD = 5;
 

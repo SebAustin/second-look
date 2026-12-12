@@ -1,7 +1,7 @@
 # Text for the lablab submission form
 
 Copy from here into the form. Team: `los-elegantes`. Deadline: Dec 13, 2026, 10:00 AM CST.
-The agent that prepared this did not open or submit the form.
+The form itself has not been opened or submitted yet.
 
 ## Title
 
@@ -17,8 +17,8 @@ Medical bills in the US arrive as lists of codes, and most patients pay them unr
 gives every bill a second pair of eyes.
 
 Upload an itemized bill as a PDF. The file is opened inside an ephemeral Sandcovery sandbox with
-networking cut off, never on our server, and the sandbox is destroyed before the answer comes
-back. Claude reads the text into line items, and the patient confirms or corrects them. Then four
+networking cut off, so our server never parses it, and the sandbox is destroyed before the answer
+comes back. Claude reads the text into line items, and the patient confirms or corrects them. Then four
 fixed checks run as plain rule code against Medicare's published tables:
 
 - Duplicate: the same service billed twice on one date.
@@ -27,16 +27,16 @@ fixed checks run as plain rule code against Medicare's published tables:
 - Price outlier: a charge at five times the Medicare rate or more.
 
 The first three are errors. The fourth is a lawful price, so it is labelled negotiable and the
-letter asks for a reduction instead of a correction. Every finding carries its evidence: the
-table row or the bill lines that prove it. No model decides a finding.
+letter asks for a reduction instead of a correction. Every finding carries its evidence, which is
+the table row or the bill lines that prove it. The rule code alone decides what is a finding.
 
 For prices, the app searches the Wellknown index at audit time, finds a live Medicare fee
 schedule server, and asks it for the same rate. In our demo both sources give $33.07.
 
 The patient ticks the findings worth contesting and Claude words a dispute letter. Code then
-checks the draft: every amount must come from a finding and it may not allege wrongdoing; a
-failing draft is replaced by a fixed template. The patient copies, downloads or prints it. The
-app has no send feature.
+checks the draft. Every amount must come from a finding and the letter may not allege wrongdoing,
+and a draft that fails is replaced by a fixed template. The patient copies, downloads or prints
+the letter and sends it themselves, because the app has no send feature.
 
 The same audit is exposed as an MCP server with two tools, `audit_line_items` and
 `draft_dispute_letter`, and is listed on Wellknown so other agents can find it. The site and the
@@ -45,9 +45,9 @@ MCP endpoint run in one long-lived BoxLite box behind a public URL.
 It runs on real data: 7,653 Medicare rates, 12,637 unit limits and 1.77 million correct-coding
 pairs, built from CMS files that stay out of the repository.
 
-Limits: text PDFs only (no photos or scans yet); Medicare's rules are a reference and do not bind
-private insurers; on the free sandbox pool the isolation is at the parser process; an upload
-takes about 45 seconds.
+Second Look reads text PDFs only, so photos and scans do not work yet. Medicare's rules are a
+reference and do not bind private insurers. On the free sandbox pool the isolation is at the
+parser process, and an upload takes about 45 seconds.
 
 ## Track
 
@@ -60,7 +60,7 @@ TypeScript
 
 ## Architecture explanation
 
-One Next.js application.
+It is one Next.js application.
 
 1. `POST /api/bills/open` sends the PDF to a Sandcovery sandbox, extracts the text there with
    networking removed, destroys the sandbox, and streams each stage to the page.
@@ -83,7 +83,7 @@ Tests: 87 unit tests on the checks, letter rules, cross-check judgement and data
 - Wellknown listing: https://wellknown.network/agents/second-look-medical-bill-audit
 - Cover image: `docs/submission/cover.png`
 - Slides: `docs/submission/slides.pdf`
-- Video: record with `docs/submission/video-script.md`
+- Video: `docs/submission/demo-video.mp4` (narration in `docs/submission/video-script.md`)
 
 ## Prize notes (if the form asks how each sponsor is used)
 

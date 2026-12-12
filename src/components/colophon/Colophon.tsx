@@ -13,8 +13,8 @@ export function Colophon({ provenance }: Readonly<{ provenance: Provenance }>) {
           <p className={styles.role}>The Checks</p>
           <p className={styles.who}>Four fixed rules</p>
           <p>
-            Duplicate, Unbundling, Quantity Anomaly and Price Outlier are plain code. No language model decides whether a
-            charge is a Finding.
+            Duplicate, Unbundling, Quantity Anomaly and Price Outlier are plain code, and that code alone decides whether
+            a charge is a Finding.
           </p>
         </li>
         <li className={styles.cell}>
@@ -39,8 +39,8 @@ export function Colophon({ provenance }: Readonly<{ provenance: Provenance }>) {
           <p className={styles.role}>Opening an upload</p>
           <p className={styles.who}>Sandcovery</p>
           <p>
-            An uploaded Bill is opened on a throwaway sandbox, never on this server, and the sandbox is destroyed once the
-            text is out. Every upload shows its Sandbox Receipt.
+            An uploaded Bill is opened on a throwaway sandbox so this server never parses it, and the sandbox is destroyed
+            once the text is out. Every upload shows its Sandbox Receipt.
           </p>
         </li>
         <li className={styles.cell}>
@@ -48,7 +48,7 @@ export function Colophon({ provenance }: Readonly<{ provenance: Provenance }>) {
           <p className={styles.who}>Wellknown</p>
           <p>
             For each Negotiable Finding, a live Medicare-rate source is found in the Wellknown index at audit time and
-            asked for its own figure. It can confirm a rate; it can never change a Finding.
+            asked for its own figure. It can confirm a rate but cannot change a Finding.
           </p>
         </li>
         <li className={styles.cell}>

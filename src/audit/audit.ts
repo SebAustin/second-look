@@ -52,7 +52,7 @@ const reconcile = (proposals: readonly Proposal[], lineItems: readonly LineItem[
 
 /**
  * Runs every Check over the confirmed Line Items.
- * Pure: no network, no model, no clock (ADR 0001). Errors are listed before Negotiable Findings.
+ * Pure (ADR 0001): it uses no network, model or clock. Errors are listed before Negotiable Findings.
  */
 export function auditLineItems(lineItems: readonly LineItem[], referenceData: ReferenceData): Finding[] {
   assertAuditable(lineItems);

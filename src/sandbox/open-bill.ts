@@ -107,7 +107,7 @@ export async function openBillInSandbox(pdf: Uint8Array, onStage: (stage: Sandbo
     const extraction = Extraction.safeParse(JSON.parse(result.stdout.trim().split("\n").at(-1) ?? ""));
     if (!extraction.success) throw new SandboxError("The sandbox returned something unexpected.");
 
-    // Destroy before answering, so the receipt's teardown time is a fact, not a promise.
+    // Destroy before answering, so the receipt reports a teardown that has already happened.
     onStage("destroying");
     await client.sandboxes.destroy(sandbox.id);
     return {

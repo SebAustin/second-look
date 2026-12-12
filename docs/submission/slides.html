@@ -22,13 +22,13 @@
 
 <section class="slide">
   <p class="eyebrow">What it does</p>
-  <h2>Upload a bill. Get findings you can prove.</h2>
+  <h2>Upload a bill and get findings you can prove.</h2>
   <div class="grid" style="grid-template-columns:repeat(5,1fr)">
-    <div class="cell"><p class="k"><b>01</b> Open</p><p class="t">In a sandbox</p>The PDF is opened on a throwaway machine, never on our server, then the machine is destroyed.</div>
+    <div class="cell"><p class="k"><b>01</b> Open</p><p class="t">In a sandbox</p>The PDF is opened on a throwaway machine instead of our server, and the machine is then destroyed.</div>
     <div class="cell"><p class="k"><b>02</b> Read</p><p class="t">You confirm</p>A model reads the lines. You correct anything it misread before anything is checked.</div>
-    <div class="cell"><p class="k"><b>03</b> Check</p><p class="t">Four fixed rules</p>Plain code against Medicare's tables. No model decides a finding.</div>
+    <div class="cell"><p class="k"><b>03</b> Check</p><p class="t">Four fixed rules</p>Plain code checks each line against Medicare's tables. The model has no say in a finding.</div>
     <div class="cell"><p class="k"><b>04</b> Decide</p><p class="t">You choose</p>Each finding carries its evidence. Tick the ones worth contesting.</div>
-    <div class="cell"><p class="k"><b>05</b> Write</p><p class="t">A letter</p>Drafted from your choices. Edit, copy, print. Nothing is ever sent for you.</div>
+    <div class="cell"><p class="k"><b>05</b> Write</p><p class="t">A letter</p>Drafted from your choices. You can edit, copy or print it, and sending it is up to you.</div>
   </div>
   <span class="num">03</span>
 </section>
@@ -47,8 +47,8 @@
 </section>
 
 <section class="slide">
-  <p class="eyebrow">Why it can be trusted</p>
-  <h2>The model reads and writes. It never judges.</h2>
+  <p class="eyebrow">How the model is limited</p>
+  <h2>The model reads the bill and words the letter. Rule code does the judging.</h2>
   <ul class="plain">
     <li><strong>Findings come from rule code.</strong> Each one cites the table row or the bill lines that prove it.</li>
     <li><strong>The patient confirms the reading</strong> before any check runs, so a misread line cannot become a finding unseen.</li>
@@ -80,29 +80,29 @@
   </div>
   <ul class="plain" style="font-size:21px">
     <li>The fee schedule gives <strong>$33.07</strong> for the sample's imaging code. The live server found through Wellknown independently returned <strong>$33.07</strong>.</li>
-    <li>Real data caught something our made-up test data missed: the visit and the injection in our own samples are a genuine Medicare pair. We fixed the samples the way a real coder would, with a modifier.</li>
+    <li>Real data caught something our made-up test data missed. The visit and the injection in our own samples are a real Medicare pair. We fixed the samples the way a real coder would, with a modifier.</li>
   </ul>
   <span class="num">07</span>
 </section>
 
 <section class="slide">
   <p class="eyebrow">Human + AI</p>
-  <h2>The patient decides three times. The agent never acts for them.</h2>
+  <h2>The patient decides three times, and the agent does not act for them.</h2>
   <div class="grid" style="grid-template-columns:repeat(3,1fr)">
     <div class="cell"><p class="k"><b>1</b> What was read</p><p class="t">"Is this my bill?"</p>The extracted lines are editable. The checks run only on what the patient confirms.</div>
     <div class="cell"><p class="k"><b>2</b> What to contest</p><p class="t">"Is this worth it?"</p>Nothing is pre-selected. Each finding shows its evidence and the amount at stake.</div>
-    <div class="cell"><p class="k"><b>3</b> What to send</p><p class="t">"Do I send this?"</p>The letter is theirs to edit, print and send. The app has no send feature at all.</div>
+    <div class="cell"><p class="k"><b>3</b> What to send</p><p class="t">"Do I send this?"</p>The letter is theirs to edit, print and send. The app has no send feature.</div>
   </div>
   <p class="lead" style="font-size:22px;max-width:1040px">It turns a feeling ("this seems wrong") into a specific, sourced request that a person can stand behind.</p>
   <span class="num">08</span>
 </section>
 
 <section class="slide">
-  <p class="eyebrow">Limits, stated plainly</p>
+  <p class="eyebrow">Limits</p>
   <ul class="plain" style="font-size:21px;margin-top:34px">
-    <li>Medicare's rules are a reference, not a verdict: private insurers are not bound by them, and hospital facility charges follow other schedules.</li>
-    <li>Only PDFs with a text layer. Photos and scans are next.</li>
-    <li>On the free sandbox pool, isolation is at the parser process, not the whole machine. The code uses a fully network-blocked sandbox when a provider offers one.</li>
+    <li>Medicare's rules are only a reference. Private insurers are not bound by them, and hospital facility charges follow other schedules.</li>
+    <li>It reads only PDFs with a text layer. Photos and scans are next.</li>
+    <li>On the free sandbox pool, isolation covers the parser process and not the whole machine. The code uses a fully network-blocked sandbox when a provider offers one.</li>
     <li>An upload takes about 45 seconds, nearly all of it the sandbox starting.</li>
     <li>The checks, letter rules and data loader are unit-tested (87 tests). The flow was verified by hand; there is no end-to-end test yet.</li>
     <li>CPT codes are licensed by the AMA. A production version needs that licence.</li>

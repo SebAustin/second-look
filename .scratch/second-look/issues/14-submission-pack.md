@@ -15,6 +15,7 @@
 
 ## Comments
 
-- Done by the agent: README, `docs/submission/` (cover.png, slides.pdf with sources, two screenshots, video-script.md, form.md). Cover and slides 3-9 were viewed after rendering.
+- Done: README, `docs/submission/` (cover.png, slides.pdf with sources, two screenshots, video-script.md, form.md). Cover and slides 3-9 were viewed after rendering.
 - Not checked: a mobile screenshot was dropped because headless Chrome clipped it (the page itself was checked at 375 px earlier); the video script's timings are estimates and were not rehearsed.
-- Left for the team leader: record the video, fill the lablab form from `form.md`, press Submit before Dec 13, 2026, 10:00 AM CST. The agent did not open the form.
+- Left for the team leader: upload the video, fill the lablab form from `form.md`, press Submit before Dec 13, 2026, 10:00 AM CST. The form has not been opened.
+- The demo video is rendered: `docs/submission/demo-video.mp4`, 2 min 4 s, recorded on the live site after the wording pass. Check frames were viewed; the voice-over itself was not listened to.

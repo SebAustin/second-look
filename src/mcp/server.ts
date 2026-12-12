@@ -68,7 +68,7 @@ export function createSecondLookServer(): McpServer {
         "Use this to check the line items of a US itemized medical bill for provable billing problems. " +
         "It runs four fixed, deterministic checks (duplicate line, unbundled pair, units above Medicare's limit, charge far above the Medicare rate) " +
         "and returns each finding with the evidence that proves it and the dollar amount in question. " +
-        "It does not read documents: pass line items you have already extracted. It never judges medical necessity.",
+        "It does not read documents, so pass line items you have already extracted. It does not judge medical necessity.",
       inputSchema: { lineItems: LineItems },
       outputSchema: {
         findings: z.array(FindingOutput),
@@ -102,7 +102,7 @@ export function createSecondLookServer(): McpServer {
       description:
         "Use this after audit_line_items, once the patient has chosen which findings to contest. " +
         "Pass the same line items again and the index of each chosen finding; the server re-runs the audit, so a letter can only contain findings it produced. " +
-        "Returns a plain-text letter for the patient to review, edit and send themselves. Nothing is sent.",
+        "It returns a plain-text letter for the patient to review, edit and send themselves, and it sends nothing itself.",
       inputSchema: {
         lineItems: LineItems,
         contest: z.array(z.number().int().nonnegative()).min(1).max(50).describe("Indexes of the findings to contest, from audit_line_items"),

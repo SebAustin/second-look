@@ -136,7 +136,7 @@ export function DisputeDesk({ bill, findings, multiples }: Props) {
           </h2>
           <p className={styles.note}>
             Tick the Findings you want to contest, then draft a letter from them. You can edit it, copy it or download
-            it. Second Look never sends anything; that is yours to do.
+            it. Sending it is left to you, because Second Look cannot send anything.
           </p>
           <button type="button" className={styles.button} disabled={selected.size === 0 || letter.status === "drafting"} onClick={handleDraft}>
             {letter.status === "drafting"

@@ -1,28 +1,28 @@
 # Second Look
 
-**Every medical bill deserves a second look: provable billing problems found, a dispute letter drafted, and you decide what to send.**
+Every medical bill deserves a second look.
 
-Second Look is a specialized agent for one job: auditing a US itemized medical bill. It reads the bill, checks every line with four fixed rules against Medicare's published tables, shows each problem with the evidence that proves it, and drafts a dispute letter from the problems the patient chooses to contest. It never sends anything.
+Second Look is an agent that audits a US itemized medical bill. It reads the bill, checks every line with four fixed rules against Medicare's published tables, shows each problem with the evidence that proves it, and drafts a dispute letter from the problems the patient chooses to contest. The patient sends the letter, because the app has no way to send anything.
 
 Built in the 48 hours of the Agent Stack 48 hackathon (Track 01, Specialized AI Agents).
 
-- **Live demo:** https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai
-- **MCP endpoint:** `https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai/mcp`
-- **Wellknown listing:** https://wellknown.network/agents/second-look-medical-bill-audit
+- Live demo: https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai
+- MCP endpoint: `https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai/mcp`
+- Wellknown listing: https://wellknown.network/agents/second-look-medical-bill-audit
 
 ![The annotated ledger: a bill with four findings in the margin](docs/submission/screenshot-ledger.png)
 
 ## The problem
 
-A patient holding an itemized bill has no practical way to tell whether it is correct. The codes are opaque, the prices have no visible reference point, and the rules that say two charges should have been one live in files no patient opens. "This seems high" gets nowhere with a billing office. A specific, sourced objection does.
+A patient holding an itemized bill has no practical way to tell whether it is correct. The codes are opaque and the prices have no visible reference point. The rules that say two charges should have been one are published, but in files no patient opens. A billing office can ignore "this seems high", but it has to answer an objection that cites a specific rule.
 
 ## What it does
 
-1. **Open.** The patient uploads a PDF. It is opened on a throwaway sandbox, never on the app's server, and the sandbox is destroyed once the text is out. A Sandbox Receipt shows where and when.
-2. **Read.** A language model turns the text into Line Items. The patient sees them in an editable table and corrects anything misread.
-3. **Check.** Four deterministic Checks run on exactly what the patient confirmed.
-4. **Decide.** Each Finding appears as a margin note with its Evidence. The patient ticks the ones to contest.
-5. **Write.** A Dispute Letter is drafted from those Findings. The patient edits, copies, downloads or prints it.
+1. The patient uploads a PDF. It is opened in a throwaway sandbox so the app's server never parses it, and the sandbox is destroyed once the text is out. A Sandbox Receipt shows where and when.
+2. A language model turns the text into Line Items. The patient sees them in an editable table and corrects anything misread.
+3. Four deterministic Checks run on the Line Items the patient confirmed.
+4. Each Finding appears as a margin note with its Evidence. The patient ticks the ones to contest.
+5. A Dispute Letter is drafted from those Findings. The patient can edit, copy, download or print it.
 
 ### The four Checks
 
@@ -33,7 +33,7 @@ A patient holding an itemized bill has no practical way to tell whether it is co
 | Quantity Anomaly | More units than Medicare's limit for the code | The published limit, per line or per date | Error |
 | Price Outlier | A charge at five times the Medicare rate or more | The national Physician Fee Schedule rate | Negotiable |
 
-An **Error** asks the provider to correct the charge or document why it is justified. A **Negotiable** Finding is a lawful price far above Medicare's; the letter asks for a reduction and says it is not being called an error.
+An Error asks the provider to correct the charge or document why it is justified. A Negotiable Finding is a lawful price far above Medicare's, so the letter asks for a reduction and says it is not being called an error.
 
 Amounts are reconciled across Checks, so the total in question never exceeds what was billed for a line.
 
@@ -41,11 +41,11 @@ Amounts are reconciled across Checks, so the total in question never exceeds wha
 
 | Part | Technology | Role |
 |---|---|---|
-| Opening an upload | **Sandcovery** | The untrusted PDF is parsed in an ephemeral sandbox created per upload and destroyed before the response. The app asks for a sandbox with no outbound network; where no provider on the account can enforce that, the parser runs in an empty network namespace instead. The receipt says which applied. |
-| Cross-check | **Wellknown** | For each Negotiable Finding the app searches the Wellknown index at audit time for a live MCP server that exposes a Medicare fee tool, calls it with a code and a date, and records whether the rate was confirmed. The app's own MCP server is listed in the index. |
-| Hosting | **BoxLite Cloud** | The site and its MCP endpoint run in one long-lived box behind a public tunnel. `pnpm deploy:boxlite` updates it in place. |
-| Reading and wording | **Claude** | Reads bill text into structured Line Items, and rewords the letter. Both outputs are validated. |
-| For other agents | **MCP** | `audit_line_items` and `draft_dispute_letter` at `/mcp`. |
+| Opening an upload | Sandcovery | The untrusted PDF is parsed in an ephemeral sandbox created per upload and destroyed before the response. The app asks for a sandbox with no outbound network; where no provider on the account can enforce that, the parser runs in an empty network namespace instead. The receipt says which applied. |
+| Cross-check | Wellknown | For each Negotiable Finding the app searches the Wellknown index at audit time for a live MCP server that exposes a Medicare fee tool, calls it with a code and a date, and records whether the rate was confirmed. The app's own MCP server is listed in the index. |
+| Hosting | BoxLite Cloud | The site and its MCP endpoint run in one long-lived box behind a public tunnel. `pnpm deploy:boxlite` updates it in place. |
+| Reading and wording | Claude | Reads bill text into structured Line Items and rewords the letter. Both outputs are validated. |
+| For other agents | MCP | `audit_line_items` and `draft_dispute_letter` at `/mcp`. |
 
 ## How it is built
 
@@ -72,13 +72,13 @@ flowchart LR
   M --> T
 ```
 
-One Next.js and TypeScript app. The core is the audit module (`src/audit`): a pure function from Line Items and Reference Data to Findings, with no network, no model and no clock.
+It is one Next.js and TypeScript app. The core is the audit module (`src/audit`), a pure function from Line Items and Reference Data to Findings. It does not touch the network, a model or the clock.
 
-### Three decisions worth knowing
+### Design decisions
 
-- **Findings come from rule code, never from the model** ([ADR 0001](docs/adr/0001-findings-come-from-deterministic-checks.md)). A billing office has to answer a Finding that cites a table row. The model reads and words; it cannot create, remove or re-score a Finding. The letter it rewords is checked: a draft that alleges wrongdoing, drops a contested amount, or names a dollar figure found in no Finding is discarded for a fixed template.
-- **No licensed data in the repository** ([ADR 0002](docs/adr/0002-no-licensed-code-data-in-the-repository.md)). CMS's tables contain CPT codes, which the AMA licenses. The repo carries a build script; the data stays out of git.
-- **The snapshot is the authority; live sources only cross-check** ([ADR 0003](docs/adr/0003-reference-data-snapshot-is-the-authority.md)). A third-party server found through an index can confirm a rate. It can never change a Finding.
+- Every Finding comes from rule code ([ADR 0001](docs/adr/0001-findings-come-from-deterministic-checks.md)). A billing office has to answer a Finding that cites a table row. The model reads the bill and words the letter, and it cannot create, remove or re-score a Finding. The letter it rewords is then checked. A draft that alleges wrongdoing, drops a contested amount, or names a dollar figure found in no Finding is discarded for a fixed template.
+- The repository holds no licensed data ([ADR 0002](docs/adr/0002-no-licensed-code-data-in-the-repository.md)). CMS's tables contain CPT codes, which the AMA licenses, so the repo carries a build script and the data stays out of git.
+- The Reference Data snapshot is the authority ([ADR 0003](docs/adr/0003-reference-data-snapshot-is-the-authority.md)). A third-party server found through an index can confirm a rate but cannot change a Finding.
 
 The project's vocabulary is in [GLOSSARY.md](GLOSSARY.md). The spec and the tickets it was built from are in [.scratch/second-look/](.scratch/second-look/).
 
@@ -92,7 +92,7 @@ cp .env.example .env.local   # then fill in the keys
 pnpm dev
 ```
 
-Open http://localhost:3000. The sample bills work with no keys at all. Uploading needs `SANDCOVERY_API_KEY` and `ANTHROPIC_API_KEY`.
+Open http://localhost:3000. The sample bills work without any keys. Uploading needs `SANDCOVERY_API_KEY` and `ANTHROPIC_API_KEY`.
 
 ```bash
 pnpm test          # 87 tests: the four Checks, the letter rules, the cross-check judgment, the snapshot loader
@@ -114,13 +114,13 @@ The live demo runs on 7,653 rates, 12,637 units limits and 1,768,392 coding pair
 The app is also an MCP server (Streamable HTTP, stateless) at `/mcp`:
 
 - `audit_line_items` takes a bill's line items and returns Findings with Evidence and the amount in question.
-- `draft_dispute_letter` takes the same line items and the indexes of the Findings to contest, re-runs the audit, and returns a letter. A caller therefore cannot obtain a letter about a Finding the server did not produce. Nothing is sent.
+- `draft_dispute_letter` takes the same line items and the indexes of the Findings to contest, re-runs the audit, and returns a letter without sending it. Because of the re-run, a caller cannot obtain a letter about a Finding the server did not produce.
 
 ```bash
 pnpm mcp:example https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai/mcp
 ```
 
-[scripts/mcp-example.mts](scripts/mcp-example.mts) is a complete client: it lists the tools, audits a small bill and drafts a letter.
+[scripts/mcp-example.mts](scripts/mcp-example.mts) is a complete client that lists the tools, audits a small bill and drafts a letter.
 
 ## Deploy
 
@@ -128,20 +128,20 @@ pnpm mcp:example https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai/mcp
 pnpm deploy:boxlite
 ```
 
-Builds a standalone server, copies it and the Reference Data snapshot into the `second-look` box on BoxLite Cloud, restarts it and prints the public URL. Re-running updates the same box in place. Keys are read from `.env.local` and set on the box when it is first created.
+The command builds a standalone server, copies it and the Reference Data snapshot into the `second-look` box on BoxLite Cloud, restarts it and prints the public URL. Re-running updates the same box in place. Keys are read from `.env.local` and set on the box when it is first created.
 
-## Limits, stated plainly
+## Limits
 
-- **Medicare rules are a reference, not a verdict.** The Checks apply Medicare's practitioner coding rules and Physician Fee Schedule. Private insurers are not bound by them, and a hospital's own facility charges follow different schedules. The fee schedule gives the doctor's fee, not what Medicare pays a hospital.
-- **Only PDFs with a text layer.** Photos and scanned bills are not read yet.
-- **Sandbox isolation on the demo is process-level.** The free Sandcovery pool could not block network access for a whole sandbox, so the demo isolates the parser process. The code prefers a fully network-blocked sandbox and uses one when a provider offers it.
-- **About 45 seconds per upload**, nearly all of it the sandbox starting.
-- **One cross-check source format.** The cross-check works with servers exposing one specific tool. If none is live, it reports "unavailable" and the Finding stands on the snapshot.
-- **The list of modifiers that override a coding pair was written from memory** and has not been checked against the NCCI manual.
-- **Rates are national and unadjusted.** No locality adjustment; lab and drug codes have no rate on this schedule.
-- **Testing is uneven.** The audit module, letter rules, cross-check judgment and snapshot loader are covered by unit tests. The routes, the upload flow and the interface were checked by hand in one browser; there is no end-to-end test.
-- **It does not judge medical necessity**, read insurer statements, or give legal or medical advice.
-- **CPT** is a registered trademark of the American Medical Association. Codes are shown as printed on the bill, with our own category labels. A production version would need an AMA licence.
+- Medicare's rules are only a reference. The Checks apply Medicare's practitioner coding rules and Physician Fee Schedule. Private insurers are not bound by them, and a hospital's own facility charges follow different schedules. The fee schedule gives the doctor's fee, which is different from what Medicare pays a hospital.
+- It reads only PDFs with a text layer. Photos and scanned bills are not read yet.
+- Sandbox isolation on the demo is process-level. The free Sandcovery pool could not block network access for a whole sandbox, so the demo isolates the parser process. The code prefers a fully network-blocked sandbox and uses one when a provider offers it.
+- An upload takes about 45 seconds, nearly all of it the sandbox starting.
+- The cross-check works only with servers that expose one specific tool. If none is live, it reports "unavailable" and the Finding stands on the snapshot.
+- The list of modifiers that override a coding pair was written from memory and has not been checked against the NCCI manual.
+- Rates are national and have no locality adjustment. Lab and drug codes have no rate on this schedule.
+- Testing is uneven. The audit module, letter rules, cross-check judgment and snapshot loader are covered by unit tests. The routes, the upload flow and the interface were checked by hand in one browser; there is no end-to-end test.
+- It does not judge medical necessity, read insurer statements, or give legal or medical advice.
+- CPT is a registered trademark of the American Medical Association. Codes are shown as printed on the bill, with our own category labels. A production version would need an AMA licence.
 
 ## Layout
 

@@ -5,7 +5,7 @@ import { fail, ok } from "@/lib/api-envelope";
 import { isRateLimited } from "@/lib/rate-limit";
 import { getReferenceData } from "@/reference-data/reference-data";
 
-/** Runs the four Checks on the Line Items the patient confirmed. Deterministic; no model involved. */
+/** Runs the four Checks on the Line Items the patient confirmed. The Checks are deterministic and involve no model. */
 
 const MAX_AUDITS_PER_WINDOW = 60;
 

@@ -194,8 +194,8 @@ export function UploadPanel() {
           1. Open your Bill
         </h2>
         <p className={styles.note}>
-          Your file is opened on a throwaway machine, not on our server, and that machine is destroyed as soon as the
-          text is out. We keep nothing.
+          Your file is opened on a throwaway machine instead of our server, and that machine is destroyed as soon as
+          the text is out. We do not store anything from it.
         </p>
         <form onSubmit={handleUpload} className={styles.form}>
           <label className={styles.label} htmlFor="bill">
@@ -230,8 +230,8 @@ export function UploadPanel() {
             2. Check what was read
           </h2>
           <p className={styles.note}>
-            These are the Line Items read from your Bill. Compare them with the paper and correct anything misread: the
-            Checks run on exactly what you confirm here.
+            These are the Line Items read from your Bill. Compare them with the paper and correct anything misread, because
+            the Checks run on exactly what you confirm here.
           </p>
           <LineItemsEditor drafts={state.drafts} onChange={(drafts) => setState({ ...state, drafts, problem: undefined })} />
           {state.problem && (

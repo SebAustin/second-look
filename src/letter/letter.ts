@@ -57,7 +57,7 @@ export function templateLetter(request: LetterRequest): string {
       : [
           "Request for a price reduction",
           "The following charges are far above the national Medicare rate for the same service. " +
-            "I am not saying they were billed incorrectly. I am asking you to reduce them.",
+            "I am asking you to reduce them, and I am not claiming they were billed incorrectly.",
           numbered(negotiable),
           `Total above the Medicare rate for these items: ${formatUsd(totalInQuestion(negotiable))}.`,
         ];

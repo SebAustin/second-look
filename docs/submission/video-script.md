@@ -1,31 +1,28 @@
 # Demo video script
 
-Target length: about 2 minutes 15 seconds. Record the browser at 1440 wide on the live site:
-https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai
+The video is `docs/submission/demo-video.mp4` (2 min 4 s, 1920x1080, kept out of git). It was recorded
+on the live site with the sample bill, and the narration below is what the voice-over says.
+`docs/submission/demo-flow.mjs` is the capture flow, so the video can be re-recorded after a change
+to the site. Each take starts one sandbox and makes two Claude calls.
 
-The upload takes about 45 seconds, nearly all of it the sandbox starting. Either talk over it
-(the script below does) or cut it in editing, and say on screen that it was cut.
+**Intro card** (slide): Hi, this is Second Look. If you've ever opened a medical bill, seen a wall of codes, and just paid it, this one's for you. I'll upload a bill, show you what it catches, and finish with a letter you can actually send.
 
-Before recording: open the site once so the page is warm, and have `public/sample-bill.pdf`
-downloaded (the "sample PDF" link on the Check page gives it to you).
+**Home page** (still): Here's the home page, with a sample bill already checked. The red rows are errors. The blue one is a price worth arguing about.
 
-| Time | On screen | Say |
-|------|-----------|-----|
-| 0:00 | Home page, top of the first screen | "Medical bills are full of codes, and most people pay them without checking. This is Second Look. It finds billing problems it can prove, shows the evidence, and drafts the dispute letter. You decide what gets sent." |
-| 0:15 | Click **Check your own bill**. Choose the sample PDF. Press the upload button. | "I'll upload an itemized bill. The file is never opened on our server. Sandcovery starts a throwaway sandbox, the PDF is parsed there with networking cut off, and the sandbox is destroyed." |
-| 0:30 | The progress steps advancing | "These steps are the real stages, streamed live. While it works: the whole site, and its MCP endpoint, are running inside one BoxLite box behind this public URL." |
-| 0:50 | The review table of Line Items appears; point at the sandbox receipt | "Here is the receipt for that sandbox: when it was created, when it was destroyed, and how it was isolated. Claude read the text into lines. Before anything is checked, I confirm them, and I can fix anything it misread." |
-| 1:05 | Press the button to run the checks. Ledger with four Findings appears. | "Now the checks run. This part is plain rule code, no model. Four findings." |
-| 1:12 | Hover each Finding so its rows light up | "A blood test billed twice. A sugar test billed beside the panel that already includes it, with the Medicare coding pair that says so. Twelve units where Medicare's limit is eight. Those are errors. And a chest X-ray at twelve times the Medicare rate, which is legal, so it is marked negotiable, not an error." |
-| 1:35 | Point at the cross-check line under the price Finding | "For the price, the app looked in the Wellknown index, found a live Medicare fee server, and asked it. It returned the same thirty-three dollars and seven cents as our own table." |
-| 1:47 | Tick two or three Findings. Press the draft button. The letter appears on the paper sheet. | "I pick what to contest. Nothing is pre-selected. Claude words the letter, and then code checks it: every amount must come from a finding, and it may not accuse anyone of wrongdoing. If it fails, a fixed template is used instead." |
-| 2:02 | Scroll the letter; point at Copy / Download / Print | "I can copy, download or print it. There is no send button. The app never contacts the provider." |
-| 2:08 | Terminal: `pnpm mcp:example https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai/mcp` | "The same audit is an MCP server, listed on Wellknown, so other agents can use it." |
-| 2:15 | Back to the home page footer ("What this cannot tell you") | "It reads US itemized bills as text PDFs today. Medicare's rules are a reference, not a verdict. Second Look. Thank you." |
+**Upload** (clip): Let's check a real file. I'll pick a PDF and upload it. It never opens on my server. Sandcovery starts a throwaway sandbox, reads the PDF in there with the network cut off, and then destroys the whole machine.
 
-## Things to be careful about on camera
+**Sandbox Receipt** (still): And here's the receipt for that sandbox. When it was created, when it was destroyed, and how it was isolated.
 
-- Do not show `.env.local`, the BoxLite dashboard, or the Sandcovery dashboard: they contain keys.
-- The sample patient and provider are made up; say "sample bill" at least once.
-- If the cross-check line shows "could not be reached" on the take, re-run; the outside server
-  has an 8-second limit and the app carries on without it by design.
+**Review the Line Items** (clip): Claude turned the text into lines, and I get to compare them with the paper before anything else happens. They look right, so I'll run the checks. That part is plain rule code, and the model has no say in what counts as a problem.
+
+**The Findings** (clip): Four findings. A blood test billed twice. A sugar test charged next to the panel that already includes it. And twelve units of an injection where Medicare allows eight.
+
+**The price Finding** (still): This one is my favorite. The chest X-ray costs twelve times the Medicare rate. That is legal, so it is marked "Negotiable". And the app went to the Wellknown index, found a live Medicare fee server, and got the same thirty-three dollars and seven cents.
+
+**Choose and draft** (clip): Now I choose what to fight. Nothing is ticked for me. I'll take these three and ask for the letter.
+
+**The letter** (still): Claude words it, then code checks the draft. Every dollar has to come from a finding, and it can't accuse anyone of anything. I can copy it or print it. There's no send button, and that's deliberate.
+
+**Where it runs** (still): The whole site runs in one BoxLite box. The same audit is also an MCP server, so other agents can call it.
+
+**Outro card** (slide): That's Second Look. Today it reads text PDFs of US itemized bills, and Medicare's rules are a guide, since your insurer may follow different ones. Grab the sample bill and try it. Thanks for watching.

@@ -22,3 +22,6 @@ next-env.d.ts
 
 # deployment staging
 /.deploy/
+
+# The rendered demo video is uploaded with the submission, not kept in git
+/docs/submission/demo-video.mp4

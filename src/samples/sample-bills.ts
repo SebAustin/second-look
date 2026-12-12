@@ -74,9 +74,8 @@ export const DEFAULT_SAMPLE_BILL = SAMPLE_BILLS[0];
 
 /**
  * Illustrative values so the sample Bills exercise every Check, including an
- * invented code pair. These are NOT
- * Medicare data: the real snapshot is built by the fetch script and is never
- * committed (ADR 0002).
+ * invented code pair. These are not Medicare data. The real snapshot is built
+ * by the fetch script and is never committed (ADR 0002).
  */
 export const ILLUSTRATIVE_REFERENCE_DATA: ReferenceData = {
   snapshotDate: "2026-10-01",
