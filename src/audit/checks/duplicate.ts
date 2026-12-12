@@ -1,4 +1,5 @@
-import type { Finding, LineItem } from "../types";
+import type { LineItem } from "../types";
+import type { Proposal } from "./proposal";
 
 /** Two Line Items are the same service when code, date and modifier set all match. */
 const serviceKey = (lineItem: LineItem): string =>
@@ -10,23 +11,26 @@ const groupByService = (lineItems: readonly LineItem[]): Map<string, readonly Li
     new Map<string, readonly LineItem[]>(),
   );
 
-const toFinding = (repeats: readonly LineItem[]): Finding => {
-  const [first, ...extras] = repeats;
-  const modifierNote = first.modifiers.length > 0 ? ` with modifiers ${[...first.modifiers].sort().join(", ")}` : "";
+/** The largest line is the one owed, so the result never depends on print order. */
+const owedLine = (repeats: readonly LineItem[]): LineItem =>
+  repeats.reduce((largest, lineItem) => (lineItem.amountCents > largest.amountCents ? lineItem : largest));
+
+const toProposal = (repeats: readonly LineItem[]): Proposal => {
+  const owed = owedLine(repeats);
+  const modifierNote = owed.modifiers.length > 0 ? ` with modifiers ${[...owed.modifiers].sort().join(", ")}` : "";
   return {
     check: "duplicate",
     kind: "error",
     lineItemIds: repeats.map((lineItem) => lineItem.id),
-    // The first line is owed; every repeat is in question.
-    amountInQuestionCents: extras.reduce((total, lineItem) => total + lineItem.amountCents, 0),
+    claims: repeats.filter((lineItem) => lineItem !== owed).map((lineItem) => ({ lineItemId: lineItem.id, cents: lineItem.amountCents })),
     evidence: {
       source: "bill",
-      summary: `Code ${first.code}${modifierNote} is billed ${repeats.length} times for ${first.serviceDate}.`,
+      summary: `Code ${owed.code}${modifierNote} is billed ${repeats.length} times for ${owed.serviceDate}.`,
     },
   };
 };
 
 /** Duplicate Check: the same service billed more than once on one date. */
-export function checkDuplicates(lineItems: readonly LineItem[]): Finding[] {
-  return [...groupByService(lineItems).values()].filter((group) => group.length > 1).map(toFinding);
+export function checkDuplicates(lineItems: readonly LineItem[]): Proposal[] {
+  return [...groupByService(lineItems).values()].filter((group) => group.length > 1).map(toProposal);
 }

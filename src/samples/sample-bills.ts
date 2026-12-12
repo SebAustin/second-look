@@ -25,11 +25,11 @@ const lineItem = (id: string, code: string, label: string, amountCents: number, 
 
 const EMERGENCY_VISIT: readonly LineItem[] = [
   lineItem("l1", "99284", "Emergency department visit", 184_500),
-  lineItem("l2", "71046", "Chest X-ray, two views", 41_200),
-  lineItem("l3", "85025", "Complete blood count", 9_800),
-  lineItem("l4", "80053", "Metabolic panel", 21_400),
-  lineItem("l5", "96374", "Injection into a vein", 38_900),
-  lineItem("l6", "J1885", "Ketorolac injection, per 15 mg", 6_400, 2),
+  lineItem("l2", "71046", "Chest imaging", 41_200),
+  lineItem("l3", "85025", "Blood cell test", 9_800),
+  lineItem("l4", "80053", "Blood chemistry test", 21_400),
+  lineItem("l5", "96374", "Medication given by vein", 38_900),
+  lineItem("l6", "J1885", "Anti-inflammatory injection", 6_400, 2),
 ];
 
 const HOSPITAL = {
@@ -46,11 +46,11 @@ export const SAMPLE_BILLS: readonly SampleBill[] = [
     accountNumber: "SAMPLE-0043",
     lineItems: [
       ...EMERGENCY_VISIT.slice(0, 3),
-      lineItem("l3b", "85025", "Complete blood count", 9_800),
+      lineItem("l3b", "85025", "Blood cell test", 9_800),
       EMERGENCY_VISIT[3],
-      lineItem("l4b", "82947", "Glucose test", 4_800),
+      lineItem("l4b", "82947", "Blood sugar test", 4_800),
       EMERGENCY_VISIT[4],
-      lineItem("l6", "J1885", "Ketorolac injection, per 15 mg", 25_600, 8),
+      lineItem("l6", "J1885", "Anti-inflammatory injection", 25_600, 8),
     ],
   },
   {
@@ -58,7 +58,7 @@ export const SAMPLE_BILLS: readonly SampleBill[] = [
     id: "duplicate",
     name: "Emergency visit, one line billed twice",
     accountNumber: "SAMPLE-0042",
-    lineItems: [EMERGENCY_VISIT[0], EMERGENCY_VISIT[2], lineItem("l3b", "85025", "Complete blood count", 9_800), ...EMERGENCY_VISIT.slice(3)],
+    lineItems: [EMERGENCY_VISIT[0], EMERGENCY_VISIT[2], lineItem("l3b", "85025", "Blood cell test", 9_800), ...EMERGENCY_VISIT.slice(3)],
   },
   {
     ...HOSPITAL,
@@ -72,7 +72,8 @@ export const SAMPLE_BILLS: readonly SampleBill[] = [
 export const DEFAULT_SAMPLE_BILL = SAMPLE_BILLS[0];
 
 /**
- * Illustrative values so the sample Bills exercise every Check. These are NOT
+ * Illustrative values so the sample Bills exercise every Check, including an
+ * invented code pair. These are NOT
  * Medicare data: the real snapshot is built by the fetch script and is never
  * committed (ADR 0002).
  */

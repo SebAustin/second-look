@@ -1,4 +1,5 @@
-import type { CodingPair, Finding, LineItem, ReferenceData } from "../types";
+import type { CodingPair, LineItem, ReferenceData } from "../types";
+import type { Proposal } from "./proposal";
 
 /**
  * Modifiers that can justify billing both codes of an overridable pair.
@@ -21,21 +22,23 @@ const OVERRIDABLE = 1;
 const isActiveOn = (pair: CodingPair, serviceDate: string): boolean =>
   pair.effectiveDate <= serviceDate && (pair.deletionDate === undefined || serviceDate <= pair.deletionDate);
 
-const carriesOverride = (lineItems: readonly LineItem[]): boolean =>
-  lineItems.some((lineItem) => lineItem.modifiers.some((modifier) => OVERRIDE_MODIFIERS.has(modifier)));
+const carriesOverride = (lineItem: LineItem): boolean =>
+  lineItem.modifiers.some((modifier) => OVERRIDE_MODIFIERS.has(modifier));
 
-const applies = (pair: CodingPair, involved: readonly LineItem[]): boolean => {
-  if (pair.modifierIndicator === NEVER_OVERRIDABLE) return true;
-  if (pair.modifierIndicator === OVERRIDABLE) return !carriesOverride(involved);
-  return false;
+/** The component lines this pair forbids, each judged on its own modifiers and those of the including service. */
+const forbiddenParts = (pair: CodingPair, wholes: readonly LineItem[], parts: readonly LineItem[]): readonly LineItem[] => {
+  if (pair.modifierIndicator === NEVER_OVERRIDABLE) return parts;
+  if (pair.modifierIndicator !== OVERRIDABLE) return [];
+  if (wholes.some(carriesOverride)) return [];
+  return parts.filter((part) => !carriesOverride(part));
 };
 
-const toFinding = (pair: CodingPair, wholes: readonly LineItem[], parts: readonly LineItem[], snapshotDate: string): Finding => ({
+const toProposal = (pair: CodingPair, wholes: readonly LineItem[], parts: readonly LineItem[], snapshotDate: string): Proposal => ({
   check: "unbundling",
   kind: "error",
   lineItemIds: [...wholes, ...parts].map((lineItem) => lineItem.id),
   // The component is what should not have been billed separately.
-  amountInQuestionCents: parts.reduce((total, lineItem) => total + lineItem.amountCents, 0),
+  claims: parts.map((lineItem) => ({ lineItemId: lineItem.id, cents: lineItem.amountCents })),
   evidence: {
     source: "reference-data",
     snapshotDate,
@@ -46,20 +49,18 @@ const toFinding = (pair: CodingPair, wholes: readonly LineItem[], parts: readonl
 });
 
 /** Unbundling Check: a component billed beside the service that already includes it. */
-export function checkUnbundling(lineItems: readonly LineItem[], referenceData: ReferenceData): Finding[] {
+export function checkUnbundling(lineItems: readonly LineItem[], referenceData: ReferenceData): Proposal[] {
   const serviceDates = [...new Set(lineItems.map((lineItem) => lineItem.serviceDate))];
 
   return serviceDates.flatMap((serviceDate) => {
     const onDate = lineItems.filter((lineItem) => lineItem.serviceDate === serviceDate);
     return referenceData.codingPairs
-      .filter((pair) => isActiveOn(pair, serviceDate))
+      .filter((pair) => pair.columnOne !== pair.columnTwo && isActiveOn(pair, serviceDate))
       .flatMap((pair) => {
         const wholes = onDate.filter((lineItem) => lineItem.code === pair.columnOne);
-        const parts = onDate.filter((lineItem) => lineItem.code === pair.columnTwo);
-        const isBilledTogether = wholes.length > 0 && parts.length > 0;
-        return isBilledTogether && applies(pair, [...wholes, ...parts])
-          ? [toFinding(pair, wholes, parts, referenceData.snapshotDate)]
-          : [];
+        if (wholes.length === 0) return [];
+        const parts = forbiddenParts(pair, wholes, onDate.filter((lineItem) => lineItem.code === pair.columnTwo));
+        return parts.length > 0 ? [toProposal(pair, wholes, parts, referenceData.snapshotDate)] : [];
       });
   });
 }

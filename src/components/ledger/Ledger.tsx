@@ -1,4 +1,4 @@
-import { medicareMultiple } from "@/audit/audit";
+import { formatMultiple, medicareMultiple } from "@/audit/audit";
 import type { Finding, FindingKind, LineItem, ReferenceData } from "@/audit/types";
 import { formatCents, formatDate } from "@/lib/format";
 import type { SampleBill } from "@/samples/sample-bills";
@@ -57,7 +57,7 @@ export function Ledger({ bill, findings, referenceData }: LedgerProps) {
             <dd className={styles.data}>{bill.accountNumber}</dd>
           </div>
           <div>
-            <dt>Statement</dt>
+            <dt>Bill date</dt>
             <dd>{formatDate(bill.statementDate)}</dd>
           </div>
         </dl>
@@ -102,7 +102,14 @@ export function Ledger({ bill, findings, referenceData }: LedgerProps) {
                     <td className={`${styles.data} ${styles.numeric}`}>{lineItem.units}</td>
                     <td className={`${styles.data} ${styles.numeric}`}>{formatCents(lineItem.amountCents)}</td>
                     <td className={`${styles.data} ${styles.numeric} ${styles.multiple}`}>
-                      {multiple === undefined ? <span aria-label="No Medicare rate">–</span> : `${multiple.toFixed(1)}×`}
+                      {multiple === undefined ? (
+                        <>
+                          <span aria-hidden="true">–</span>
+                          <span className={styles.srOnly}>No Medicare rate</span>
+                        </>
+                      ) : (
+                        formatMultiple(multiple)
+                      )}
                     </td>
                     <td className={styles.marks}>
                       {marks.map((index) => (

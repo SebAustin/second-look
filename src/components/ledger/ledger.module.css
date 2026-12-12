@@ -176,8 +176,11 @@ a.mark:focus-visible {
   color: var(--color-error);
 }
 
+/* Shape as well as colour: a circle for an Error, a dashed square for Negotiable. */
 .mark[data-kind="negotiable"] {
   color: var(--color-negotiable);
+  border-radius: 3px;
+  border-style: dashed;
 }
 
 .margin {
@@ -264,7 +267,7 @@ a.mark:focus-visible {
   white-space: nowrap;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 76rem) {
   .body {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
   }

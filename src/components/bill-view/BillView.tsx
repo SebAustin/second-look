@@ -16,7 +16,7 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
           Every medical bill deserves a <em>second look.</em>
         </h1>
         <p className={styles.lead}>
-          Each line is checked against fixed rules. Anything marked comes with the evidence that proves it, and you decide
+          Each line goes through four fixed Checks. Anything marked comes with the evidence that proves it, and you decide
           what to contest.
         </p>
       </header>
