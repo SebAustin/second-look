@@ -253,6 +253,24 @@ a.mark:focus-visible {
   color: var(--color-ink-soft);
 }
 
+.crossCheck {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+}
+
+.crossCheck[data-status="confirmed"] {
+  border-color: var(--color-clear);
+}
+
+.crossCheck[data-status="disagreed"],
+.crossCheck[data-status="unavailable"] {
+  border-color: var(--color-ink-soft);
+}
+
 .contest {
   display: inline-flex;
   align-items: center;

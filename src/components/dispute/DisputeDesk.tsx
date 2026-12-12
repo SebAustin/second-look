@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Finding } from "@/audit/types";
 import { Ledger, type LedgerBill } from "@/components/ledger/Ledger";
+import type { CrossCheck } from "@/cross-check/cross-check";
 import type { DraftedLetter } from "@/letter/draft-letter";
 import type { Envelope } from "@/lib/api-envelope";
 import styles from "./dispute.module.css";
@@ -40,6 +41,31 @@ async function requestLetter(bill: LedgerBill, findings: readonly Finding[]): Pr
   return envelope.data;
 }
 
+type CrossChecks = Readonly<Record<number, CrossCheck | "pending">>;
+
+/** One query per Negotiable Finding: just its code and date. */
+const crossCheckQueries = (bill: LedgerBill, findings: readonly Finding[]) =>
+  findings.flatMap((finding, index) => {
+    const lineItem = bill.lineItems.find((candidate) => candidate.id === finding.lineItemIds[0]);
+    return finding.kind === "negotiable" && lineItem ? [{ id: String(index), code: lineItem.code, serviceDate: lineItem.serviceDate }] : [];
+  });
+
+async function fetchCrossChecks(queries: ReturnType<typeof crossCheckQueries>): Promise<CrossChecks> {
+  const failed = (reason: string): CrossChecks => Object.fromEntries(queries.map((query) => [Number(query.id), { status: "unavailable", reason }]));
+  try {
+    const response = await fetch("/api/bills/cross-check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(queries),
+    });
+    const envelope: Envelope<Record<string, CrossCheck>> = await response.json();
+    if (!envelope.success) return failed(envelope.error);
+    return { ...failed("The live source was not asked about this code."), ...Object.fromEntries(Object.entries(envelope.data).map(([id, check]) => [Number(id), check])) };
+  } catch {
+    return failed("The cross-check request did not reach the server.");
+  }
+}
+
 function download(text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
   const link = Object.assign(document.createElement("a"), { href: url, download: "dispute-letter.txt" });
@@ -51,6 +77,27 @@ function download(text: string) {
 export function DisputeDesk({ bill, findings, multiples }: Props) {
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [letter, setLetter] = useState<LetterState>({ status: "none" });
+  const [crossCheckResults, setCrossCheckResults] = useState<CrossChecks | undefined>();
+
+  // A stable key, so the Cross-Check runs once per set of Negotiable Findings rather than once per render.
+  const queryKey = JSON.stringify(crossCheckQueries(bill, findings));
+
+  // The Cross-Check talks to a live third-party source, so it runs after the Findings are already on screen.
+  useEffect(() => {
+    const queries: ReturnType<typeof crossCheckQueries> = JSON.parse(queryKey);
+    if (queries.length === 0) return;
+    let isCurrent = true;
+    fetchCrossChecks(queries).then((result) => {
+      if (isCurrent) setCrossCheckResults(result);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [queryKey]);
+
+  const crossChecks: CrossChecks =
+    crossCheckResults ??
+    Object.fromEntries(crossCheckQueries(bill, findings).map((query) => [Number(query.id), "pending" as const]));
 
   const toggle = (index: number) => {
     const next = new Set(selected);
@@ -80,7 +127,7 @@ export function DisputeDesk({ bill, findings, multiples }: Props) {
 
   return (
     <div className={styles.desk}>
-      <Ledger bill={bill} findings={findings} multiples={multiples} selected={selected} onToggle={toggle} />
+      <Ledger bill={bill} findings={findings} multiples={multiples} crossChecks={crossChecks} selected={selected} onToggle={toggle} />
 
       {findings.length > 0 && (
         <section className={styles.sheet} aria-labelledby="letter-heading">

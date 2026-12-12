@@ -1,5 +1,6 @@
 import { formatMultiple } from "@/audit/checks/price-outlier";
 import type { Finding, FindingKind, LineItem } from "@/audit/types";
+import type { CrossCheck } from "@/cross-check/cross-check";
 import { formatCents, formatDate } from "@/lib/format";
 import styles from "./ledger.module.css";
 
@@ -18,6 +19,8 @@ type LedgerProps = Readonly<{
   findings: readonly Finding[];
   /** Multiple of the Medicare rate per Line Item id, where a rate exists. */
   multiples: Readonly<Record<string, number>>;
+  /** Cross-Check outcome per Finding position, once known. "pending" while it is being fetched. */
+  crossChecks?: Readonly<Record<number, CrossCheck | "pending">>;
   /** Positions of the Findings the patient chose to contest. Omit both to show Findings without choices. */
   selected?: ReadonlySet<number>;
   onToggle?: (index: number) => void;
@@ -52,7 +55,33 @@ const rowKind = (marks: readonly number[], findings: readonly Finding[]): Findin
   return kinds.includes("error") ? "error" : kinds[0];
 };
 
-export function Ledger({ bill, findings, multiples, selected, onToggle }: LedgerProps) {
+function CrossCheckLine({ check }: Readonly<{ check: CrossCheck | "pending" }>) {
+  if (check === "pending") return <p className={styles.crossCheck}>Cross-checking the rate with a live source…</p>;
+
+  const source = check.source && (
+    <a href={check.source.indexUrl} target="_blank" rel="noreferrer noopener">
+      {check.source.name}
+    </a>
+  );
+  if (check.status === "unavailable") {
+    return (
+      <p className={styles.crossCheck} data-status="unavailable">
+        <span className={styles.evidenceLabel}>Cross-check</span> Not confirmed. {check.reason}
+        {source && <> Source tried: {source}, found live through Wellknown.</>}
+      </p>
+    );
+  }
+  return (
+    <p className={styles.crossCheck} data-status={check.status}>
+      <span className={styles.evidenceLabel}>Cross-check</span>{" "}
+      {check.status === "confirmed" ? "Confirmed" : "Not confirmed: the live source disagrees"}. {source}, found live through
+      Wellknown, gives {formatCents(check.liveRateCents)}
+      {check.release && <> (release {check.release})</>}.
+    </p>
+  );
+}
+
+export function Ledger({ bill, findings, multiples, crossChecks, selected, onToggle }: LedgerProps) {
   const billTotal = sumCents(bill.lineItems.map((lineItem) => lineItem.amountCents));
 
   return (
@@ -188,6 +217,7 @@ export function Ledger({ bill, findings, multiples, selected, onToggle }: Ledger
                   <p className={styles.evidence}>
                     <span className={styles.evidenceLabel}>Evidence</span> {finding.evidence.summary}
                   </p>
+                  {crossChecks?.[index] && <CrossCheckLine check={crossChecks[index]} />}
                   <p className={styles.noteAmount}>
                     <span className={styles.data}>{formatCents(finding.amountInQuestionCents)}</span> in question
                   </p>
