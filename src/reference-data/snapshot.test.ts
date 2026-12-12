@@ -14,18 +14,15 @@ const snapshot: Snapshot = {
   sources: { rates: "rvu.zip / rates.csv", unitLimits: "mue.zip / mue.csv", codingPairs: "ptp-f1.zip" },
   medicareRatesCents: { T0001: 3_307 },
   unitLimits: { T0001: { maxUnits: 8, basis: "date" } },
-  codingPairs: [
-    ["T0020", "T0021", "2021-01-01", "", "1"],
-    ["T0020", "T0022", "2019-01-01", "2024-06-30", "0"],
-    ["T0030", "T0031", "2021-01-01", "", "9"],
-  ],
 };
+
+const pairsText = ["T0020\tT0021,2021-01-01,,1;T0022,2019-01-01,2024-06-30,0", "T0030\tT0031,2021-01-01,,9"].join("\n");
 
 const codes = (...list: string[]) => list.map((code) => ({ code }));
 
 describe("loadReferenceData", () => {
   test("uses the illustrative tables and says so when there is no snapshot", () => {
-    const loaded = loadReferenceData(undefined, illustrative);
+    const loaded = loadReferenceData(undefined, undefined, illustrative);
 
     expect(loaded.forLineItems(codes("T0010"))).toEqual(illustrative);
     expect(loaded.provenance.isAllIllustrative).toBe(true);
@@ -33,7 +30,7 @@ describe("loadReferenceData", () => {
   });
 
   test("uses the snapshot's tables and names their source files", () => {
-    const loaded = loadReferenceData(snapshot, illustrative);
+    const loaded = loadReferenceData(snapshot, pairsText, illustrative);
     const referenceData = loaded.forLineItems(codes("T0001"));
 
     expect(referenceData.medicareRatesCents.T0001).toBe(3_307);
@@ -43,7 +40,7 @@ describe("loadReferenceData", () => {
   });
 
   test("falls back table by table, and labels the table that fell back", () => {
-    const loaded = loadReferenceData({ ...snapshot, codingPairs: null, sources: { ...snapshot.sources, codingPairs: null } }, illustrative);
+    const loaded = loadReferenceData({ ...snapshot, sources: { ...snapshot.sources, codingPairs: null } }, undefined, illustrative);
 
     expect(loaded.forLineItems(codes("T0010")).codingPairs).toEqual(illustrative.codingPairs);
     expect(loaded.provenance.codingPairs).toContain("illustrative");
@@ -52,15 +49,15 @@ describe("loadReferenceData", () => {
   });
 
   test("gives a Bill only the coding pairs led by its own codes", () => {
-    const loaded = loadReferenceData(snapshot, illustrative);
+    const loaded = loadReferenceData(snapshot, pairsText, illustrative);
 
     expect(loaded.forLineItems(codes("T0020", "T0020")).codingPairs.map((pair) => pair.columnTwo)).toEqual(["T0021", "T0022"]);
     expect(loaded.forLineItems(codes("T0099")).codingPairs).toEqual([]);
   });
 
   test("reads a compact pair row into dates and a modifier indicator", () => {
-    const [open, deleted] = loadReferenceData(snapshot, illustrative).forLineItems(codes("T0020")).codingPairs;
-    const [notApplicable] = loadReferenceData(snapshot, illustrative).forLineItems(codes("T0030")).codingPairs;
+    const [open, deleted] = loadReferenceData(snapshot, pairsText, illustrative).forLineItems(codes("T0020")).codingPairs;
+    const [notApplicable] = loadReferenceData(snapshot, pairsText, illustrative).forLineItems(codes("T0030")).codingPairs;
 
     expect(open).toEqual({ columnOne: "T0020", columnTwo: "T0021", effectiveDate: "2021-01-01", modifierIndicator: 1 });
     expect(deleted).toMatchObject({ deletionDate: "2024-06-30", modifierIndicator: 0 });

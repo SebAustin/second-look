@@ -13,8 +13,6 @@ export const Snapshot = z.object({
   sources: z.object({ rates: z.string().nullable(), unitLimits: z.string().nullable(), codingPairs: z.string().nullable() }),
   medicareRatesCents: z.record(z.string(), z.number().int().positive()).nullable(),
   unitLimits: z.record(z.string(), z.object({ maxUnits: z.number().int().positive(), basis: z.enum(["line", "date"]) })).nullable(),
-  /** Compact rows: [columnOne, columnTwo, effectiveDate, deletionDate or "", modifierIndicator]. */
-  codingPairs: z.array(z.tuple([z.string(), z.string(), z.string(), z.string(), z.string()])).nullable(),
 });
 
 export type Snapshot = z.infer<typeof Snapshot>;
@@ -28,46 +26,62 @@ export type LoadedReferenceData = Readonly<{
   provenance: Provenance;
 }>;
 
-type PairRow = NonNullable<Snapshot["codingPairs"]>[number];
+/** Parses one grouped line's entries ("two,effective,deletion,indicator;...") for a column-one code. */
+const parsePairs = (columnOne: string, entries: string): CodingPair[] =>
+  entries.split(";").flatMap((entry) => {
+    const [columnTwo, effectiveDate, deletionDate, indicator] = entry.split(",");
+    if (!columnTwo || !effectiveDate) return [];
+    return [
+      {
+        columnOne,
+        columnTwo,
+        effectiveDate,
+        ...(deletionDate ? { deletionDate } : {}),
+        modifierIndicator: indicator === "0" ? 0 : indicator === "1" ? 1 : 9,
+      } satisfies CodingPair,
+    ];
+  });
 
-const toPair = ([columnOne, columnTwo, effectiveDate, deletionDate, indicator]: PairRow): CodingPair => ({
-  columnOne,
-  columnTwo,
-  effectiveDate,
-  ...(deletionDate ? { deletionDate } : {}),
-  modifierIndicator: indicator === "0" ? 0 : indicator === "1" ? 1 : 9,
-});
+/** One string per column-one code: the full table has millions of pairs, and a Bill needs only a few codes' worth. */
+const indexPairsText = (pairsText: string): ReadonlyMap<string, string> =>
+  new Map(
+    pairsText.split("\n").flatMap((line) => {
+      const tab = line.indexOf("\t");
+      return tab > 0 ? [[line.slice(0, tab), line.slice(tab + 1)] as const] : [];
+    }),
+  );
 
-const indexByColumnOne = (pairs: readonly CodingPair[]): ReadonlyMap<string, readonly CodingPair[]> =>
-  pairs.reduce((index, pair) => {
-    const existing = index.get(pair.columnOne);
-    if (existing) existing.push(pair);
-    else index.set(pair.columnOne, [pair]);
-    return index;
-  }, new Map<string, CodingPair[]>());
+const indexIllustrative = (pairs: readonly CodingPair[]): ReadonlyMap<string, readonly CodingPair[]> =>
+  pairs.reduce((index, pair) => index.set(pair.columnOne, [...(index.get(pair.columnOne) ?? []), pair]), new Map<string, readonly CodingPair[]>());
 
 const cms = (file: string) => `CMS file ${file}`;
 
-export function loadReferenceData(snapshot: Snapshot | undefined, illustrative: ReferenceData): LoadedReferenceData {
-  const pairs = snapshot?.codingPairs ? snapshot.codingPairs.map(toPair) : illustrative.codingPairs;
-  const pairsByColumnOne = indexByColumnOne(pairs);
+/**
+ * @param pairsText the grouped coding-pair file written beside the snapshot, when it exists
+ */
+export function loadReferenceData(snapshot: Snapshot | undefined, pairsText: string | undefined, illustrative: ReferenceData): LoadedReferenceData {
+  const realPairs = pairsText === undefined ? undefined : indexPairsText(pairsText);
+  const illustrativePairs = indexIllustrative(illustrative.codingPairs);
+  const pairsLedBy = (code: string): readonly CodingPair[] =>
+    realPairs ? parsePairs(code, realPairs.get(code) ?? "") : (illustrativePairs.get(code) ?? []);
+
   const base = {
     snapshotDate: snapshot?.builtAt ?? illustrative.snapshotDate,
     medicareRatesCents: snapshot?.medicareRatesCents ?? illustrative.medicareRatesCents,
     unitLimits: snapshot?.unitLimits ?? illustrative.unitLimits,
   };
+  const hasRealPairs = realPairs !== undefined && Boolean(snapshot?.sources.codingPairs);
 
   return {
-    // The full pair table has millions of rows; a Bill only needs the pairs led by its own codes.
     forLineItems: (lineItems) => ({
       ...base,
-      codingPairs: [...new Set(lineItems.map((lineItem) => lineItem.code))].flatMap((code) => pairsByColumnOne.get(code) ?? []),
+      codingPairs: [...new Set(lineItems.map((lineItem) => lineItem.code))].flatMap(pairsLedBy),
     }),
     provenance: {
       rates: snapshot?.medicareRatesCents && snapshot.sources.rates ? cms(snapshot.sources.rates) : ILLUSTRATIVE,
       unitLimits: snapshot?.unitLimits && snapshot.sources.unitLimits ? cms(snapshot.sources.unitLimits) : ILLUSTRATIVE,
-      codingPairs: snapshot?.codingPairs && snapshot.sources.codingPairs ? cms(snapshot.sources.codingPairs) : ILLUSTRATIVE,
-      isAllIllustrative: !snapshot?.medicareRatesCents && !snapshot?.unitLimits && !snapshot?.codingPairs,
+      codingPairs: hasRealPairs && snapshot?.sources.codingPairs ? `CMS files ${snapshot.sources.codingPairs}` : ILLUSTRATIVE,
+      isAllIllustrative: !snapshot?.medicareRatesCents && !snapshot?.unitLimits && !hasRealPairs,
     },
   };
 }

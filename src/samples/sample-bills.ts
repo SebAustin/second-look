@@ -13,18 +13,19 @@ export type SampleBill = Readonly<{
 
 const VISIT_DATE = "2026-11-03";
 
-const lineItem = (id: string, code: string, label: string, amountCents: number, units = 1): LineItem => ({
-  id,
-  code,
-  label,
-  amountCents,
-  units,
-  modifiers: [],
-  serviceDate: VISIT_DATE,
-});
+const lineItem = (
+  id: string,
+  code: string,
+  label: string,
+  amountCents: number,
+  units = 1,
+  modifiers: readonly string[] = [],
+): LineItem => ({ id, code, label, amountCents, units, modifiers, serviceDate: VISIT_DATE });
 
 const EMERGENCY_VISIT: readonly LineItem[] = [
-  lineItem("l1", "99284", "Emergency department visit", 52_000),
+  // Modifier 25 marks the visit as separate from the procedures done the same day, which Medicare's
+  // coding pairs accept as a reason to bill both. Without it the visit and the injection would be a Finding.
+  lineItem("l1", "99284", "Emergency department visit", 52_000, 1, ["25"]),
   lineItem("l2", "71046", "Chest imaging", 41_200),
   lineItem("l3", "85025", "Blood cell test", 9_800),
   lineItem("l4", "80053", "Blood chemistry test", 21_400),

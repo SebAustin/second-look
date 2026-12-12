@@ -49,8 +49,10 @@ function bundle(): void {
   cpSync(path.join(ROOT, ".next", "static"), path.join(app, ".next", "static"), { recursive: true });
   cpSync(path.join(ROOT, "sandbox-assets"), path.join(app, "sandbox-assets"), { recursive: true });
   // The Reference Data snapshot is never committed, so it travels with the deployment instead.
-  const snapshot = path.join(ROOT, "data", "reference-data.json");
-  if (existsSync(snapshot)) cpSync(snapshot, path.join(app, "data", "reference-data.json"));
+  for (const file of ["reference-data.json", "coding-pairs.txt"]) {
+    const source = path.join(ROOT, "data", file);
+    if (existsSync(source)) cpSync(source, path.join(app, "data", file));
+  }
   if (existsSync(path.join(ROOT, "public"))) cpSync(path.join(ROOT, "public"), path.join(app, "public"), { recursive: true });
   rmSync(path.join(app, ".env.local"), { force: true });
 

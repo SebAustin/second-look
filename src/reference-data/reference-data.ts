@@ -6,6 +6,7 @@ import { Snapshot, loadReferenceData, type LoadedReferenceData } from "./snapsho
 /** Server only. Reads the Reference Data snapshot once; without one, the app runs on illustrative values. */
 
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "reference-data.json");
+const PAIRS_PATH = path.join(process.cwd(), "data", "coding-pairs.txt");
 
 function readSnapshot(): Snapshot | undefined {
   let text: string;
@@ -22,9 +23,17 @@ function readSnapshot(): Snapshot | undefined {
   return parsed.data;
 }
 
+function readPairs(): string | undefined {
+  try {
+    return readFileSync(PAIRS_PATH, "latin1");
+  } catch {
+    return undefined;
+  }
+}
+
 let loaded: LoadedReferenceData | undefined;
 
 export function getReferenceData(): LoadedReferenceData {
-  loaded ??= loadReferenceData(readSnapshot(), ILLUSTRATIVE_REFERENCE_DATA);
+  loaded ??= loadReferenceData(readSnapshot(), readPairs(), ILLUSTRATIVE_REFERENCE_DATA);
   return loaded;
 }

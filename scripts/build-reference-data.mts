@@ -10,14 +10,15 @@
  * Expected in data/raw/ (any missing kind is skipped and reported):
  *   - PFS Relative Value File zip, e.g. rvu26d.zip           -> Medicare rates
  *   - NCCI practitioner MUE table zip                        -> units limits
- *   - NCCI practitioner PTP edit zips (f1..f4), licence-gated -> coding pairs
+ *   - NCCI practitioner PTP edit files (f1..f4), licence-gated, zipped or unzipped -> coding pairs
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const RAW = path.join(process.cwd(), "data", "raw");
 const OUT = path.join(process.cwd(), "data", "reference-data.json");
+const PAIRS_OUT = path.join(process.cwd(), "data", "coding-pairs.txt");
 const MAX_BUFFER = 512 * 1024 * 1024;
 
 /** RFC 4180 parser: quoted fields may contain commas, quotes and line breaks. */
@@ -111,29 +112,50 @@ function buildUnitLimits(zips: readonly string[]) {
 const isoDate = (yyyymmdd: string): string | undefined =>
   /^\d{8}$/.test(yyyymmdd) ? `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6)}` : undefined;
 
-/** Correct-coding pairs: column one, column two, effective date, deletion date, modifier indicator. */
-function buildCodingPairs(zips: readonly string[]) {
-  const found = findZip(zips, (entry) => /ccipra.*\.(txt|csv)$/i.test(path.basename(entry)));
-  if (found.length === 0) return undefined;
+/** Pairs deleted before this date are dropped: Bills that old are out of scope and the table is large. */
+const OLDEST_SERVICE_DATE = "2023-01-01";
 
-  const pairs: string[][] = [];
-  for (const { zip, entry } of found) {
-    const text = readEntry(zip, entry);
-    const rows = entry.toLowerCase().endsWith(".csv") ? parseCsv(text) : text.split(/\r?\n/).map((line) => line.split("\t"));
-    for (const row of rows) {
-      const [columnOne, columnTwo, , effective, deletion, indicator] = row.map((cell) => cell?.trim() ?? "");
-      const effectiveDate = isoDate(effective);
-      if (!effectiveDate || !/^[0-9A-Z]{5}$/.test(columnOne) || !/^[0-9A-Z]{5}$/.test(columnTwo)) continue;
-      // Compact rows keep the snapshot small: [one, two, effective, deletion or "", indicator].
-      pairs.push([columnOne, columnTwo, effectiveDate, isoDate(deletion) ?? "", indicator]);
+/** Tab-separated practitioner PTP files, whether still zipped or already unzipped into data/raw/. */
+function ptpTexts(zips: readonly string[]): { name: string; text: string }[] {
+  const isPtp = (name: string) => /ccipra.*\.txt$/i.test(path.basename(name));
+  const zipped = findZip(zips, isPtp).map(({ zip, entry }) => ({ name: path.basename(zip), text: readEntry(zip, entry) }));
+  const unzipped = readdirSync(RAW, { recursive: true, encoding: "utf8" })
+    .filter(isPtp)
+    .map((relative) => ({ name: path.basename(relative), text: readFileSync(path.join(RAW, relative), "latin1") }));
+  return [...zipped, ...unzipped];
+}
+
+/**
+ * Correct-coding pairs, grouped by column-one code, one line per code:
+ *   CODE<tab>two,effective,deletion,indicator;two,effective,deletion,indicator;...
+ * Grouping keeps the loaded table to one string per code instead of millions of objects.
+ */
+function buildCodingPairs(zips: readonly string[]) {
+  const files = ptpTexts(zips);
+  if (files.length === 0) return undefined;
+
+  const byColumnOne = new Map<string, string[]>();
+  let count = 0;
+  for (const { text } of files) {
+    for (const line of text.split(/\r?\n/)) {
+      const [columnOne, columnTwo, , effective, deletion, indicator] = line.split("\t").map((cell) => cell.trim());
+      const effectiveDate = isoDate(effective ?? "");
+      if (!effectiveDate || !/^[0-9A-Z]{5}$/.test(columnOne ?? "") || !/^[0-9A-Z]{5}$/.test(columnTwo ?? "")) continue;
+      const deletionDate = isoDate(deletion ?? "") ?? "";
+      if (deletionDate && deletionDate < OLDEST_SERVICE_DATE) continue;
+      const entry = `${columnTwo},${effectiveDate},${deletionDate},${indicator}`;
+      const existing = byColumnOne.get(columnOne);
+      if (existing) existing.push(entry);
+      else byColumnOne.set(columnOne, [entry]);
+      count += 1;
     }
   }
-  return { pairs, source: found.map(({ zip }) => path.basename(zip)).join(", ") };
+  const text = [...byColumnOne].map(([code, entries]) => `${code}\t${entries.join(";")}`).join("\n");
+  return { text, count, source: files.map(({ name }) => name).join(", ") };
 }
 
 function main(): void {
   const zips = rawZips();
-  if (zips.length === 0) throw new Error(`No zip files in ${RAW}. See the header of this script.`);
 
   const rates = buildRates(zips);
   const unitLimits = buildUnitLimits(zips);
@@ -144,15 +166,16 @@ function main(): void {
     sources: { rates: rates?.source ?? null, unitLimits: unitLimits?.source ?? null, codingPairs: codingPairs?.source ?? null },
     medicareRatesCents: rates?.rates ?? null,
     unitLimits: unitLimits?.unitLimits ?? null,
-    codingPairs: codingPairs?.pairs ?? null,
   };
   mkdirSync(path.dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(snapshot));
+  if (codingPairs) writeFileSync(PAIRS_OUT, codingPairs.text);
+  else rmSync(PAIRS_OUT, { force: true });
 
   const count = (value: object | null | undefined) => (value ? Object.keys(value).length : 0);
   console.log(`Rates:        ${rates ? `${count(rates.rates)} codes from ${rates.source}` : "MISSING (no PFS Relative Value zip)"}`);
   console.log(`Units limits: ${unitLimits ? `${count(unitLimits.unitLimits)} codes from ${unitLimits.source}` : "MISSING (no practitioner MUE zip)"}`);
-  console.log(`Coding pairs: ${codingPairs ? `${codingPairs.pairs.length} pairs from ${codingPairs.source}` : "MISSING (no practitioner PTP zips; these are licence-gated)"}`);
+  console.log(`Coding pairs: ${codingPairs ? `${codingPairs.count} pairs from ${codingPairs.source}` : "MISSING (no practitioner PTP zips; these are licence-gated)"}`);
   console.log(`Wrote ${OUT}`);
 }
 
