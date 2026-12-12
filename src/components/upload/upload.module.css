@@ -1,0 +1,125 @@
+.sheet {
+  background: var(--color-paper);
+  border-radius: var(--radius-sheet);
+  border-left: 3px double var(--color-rule);
+  box-shadow: var(--shadow-sheet);
+  padding: var(--space-8) var(--space-page);
+}
+
+.heading {
+  font-size: var(--text-lead);
+  font-weight: 600;
+}
+
+.subheading {
+  margin-top: var(--space-6);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.note {
+  margin-top: var(--space-2);
+  max-width: 40rem;
+  color: var(--color-ink-soft);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-6);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.file {
+  max-width: 100%;
+  font: inherit;
+}
+
+.button {
+  padding: var(--space-3) var(--space-6);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-sheet);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  /* An offset "stamp" shadow that presses in on click. */
+  box-shadow: 3px 3px 0 var(--color-rule);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-rule);
+}
+
+.button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-rule);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.status {
+  margin-top: var(--space-6);
+}
+
+.waiting {
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+.failure {
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-clear);
+  background: var(--color-paper-shade);
+  font-size: var(--text-small);
+}
+
+.receipt dt {
+  color: var(--color-clear);
+  font-family: var(--font-data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.receipt dd {
+  margin: 0;
+}
+
+.data {
+  font-family: var(--font-data);
+}
+
+.text {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-4);
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--color-rule-faint);
+  background: var(--color-paper-shade);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}

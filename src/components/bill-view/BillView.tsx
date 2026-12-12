@@ -34,6 +34,9 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
             ))}
           </ul>
         </nav>
+        <p className={styles.own}>
+          <Link href="/check">Check your own Bill →</Link>
+        </p>
 
         <Ledger bill={bill} findings={findings} referenceData={SAMPLE_REFERENCE_DATA} />
       </main>

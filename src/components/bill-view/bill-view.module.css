@@ -98,3 +98,7 @@
   font-size: var(--text-small);
   color: var(--color-ink-soft);
 }
+
+.own {
+  font-weight: 600;
+}
