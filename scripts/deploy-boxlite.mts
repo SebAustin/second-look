@@ -95,7 +95,9 @@ async function main(): Promise<void> {
       "-c",
       "set -e; rm -rf /app-next /app-old; mkdir /app-next; tar -xzf /workspace/app.tgz -C /app-next; " +
         "if [ -d /app ]; then mv /app /app-old; fi; mv /app-next /app; rm -rf /app-old /workspace/app.tgz; " +
-        "pkill -f 'node server.js' || true; echo swapped",
+        // The slim image has no pkill or ps, so find the server by its executable; the supervisor restarts it.
+        'NODE=$(readlink -f "$(command -v node)"); for d in /proc/[0-9]*; do ' +
+        'if [ "$(readlink -f "$d/exe" 2>/dev/null)" = "$NODE" ]; then kill "${d#/proc/}" 2>/dev/null || true; fi; done; echo swapped',
     ]);
     const [stdout, stderr, result] = await Promise.all([swap.stdout().then(collect), swap.stderr().then(collect), swap.wait()]);
     if (result.exitCode !== 0) throw new Error(`Swap failed: ${stderr || stdout}`);
