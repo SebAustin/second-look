@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { auditLineItems, medicareMultiple } from "@/audit/audit";
-import { Ledger } from "@/components/ledger/Ledger";
+import { DisputeDesk } from "@/components/dispute/DisputeDesk";
 import { SAMPLE_BILLS, SAMPLE_REFERENCE_DATA, type SampleBill } from "@/samples/sample-bills";
 import styles from "./bill-view.module.css";
 
@@ -44,7 +44,7 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
           <Link href="/check">Check your own Bill →</Link>
         </p>
 
-        <Ledger bill={bill} findings={findings} multiples={multiples} />
+        <DisputeDesk key={bill.id} bill={bill} findings={findings} multiples={multiples} />
       </main>
 
       <footer className={styles.footer}>

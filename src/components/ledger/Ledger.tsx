@@ -18,6 +18,9 @@ type LedgerProps = Readonly<{
   findings: readonly Finding[];
   /** Multiple of the Medicare rate per Line Item id, where a rate exists. */
   multiples: Readonly<Record<string, number>>;
+  /** Positions of the Findings the patient chose to contest. Omit both to show Findings without choices. */
+  selected?: ReadonlySet<number>;
+  onToggle?: (index: number) => void;
 }>;
 
 const KIND_LABEL = { error: "Error", negotiable: "Negotiable" } as const;
@@ -49,7 +52,7 @@ const rowKind = (marks: readonly number[], findings: readonly Finding[]): Findin
   return kinds.includes("error") ? "error" : kinds[0];
 };
 
-export function Ledger({ bill, findings, multiples }: LedgerProps) {
+export function Ledger({ bill, findings, multiples, selected, onToggle }: LedgerProps) {
   const billTotal = sumCents(bill.lineItems.map((lineItem) => lineItem.amountCents));
 
   return (
@@ -188,6 +191,12 @@ export function Ledger({ bill, findings, multiples }: LedgerProps) {
                   <p className={styles.noteAmount}>
                     <span className={styles.data}>{formatCents(finding.amountInQuestionCents)}</span> in question
                   </p>
+                  {onToggle && (
+                    <label className={styles.contest}>
+                      <input type="checkbox" checked={selected?.has(index) ?? false} onChange={() => onToggle(index)} />
+                      Contest this
+                    </label>
+                  )}
                 </li>
               ))}
             </ol>

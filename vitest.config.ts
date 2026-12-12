@@ -5,6 +5,6 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   test: {
     include: ["src/**/*.test.ts"],
-    coverage: { provider: "v8", include: ["src/audit/**"], exclude: ["src/audit/**/*.test.ts", "src/audit/types.ts"] },
+    coverage: { provider: "v8", include: ["src/audit/**", "src/letter/letter.ts"], exclude: ["src/**/*.test.ts", "src/audit/types.ts"] },
   },
 });

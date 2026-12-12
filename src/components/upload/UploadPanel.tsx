@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { AuditResult } from "@/app/api/bills/audit/route";
 import type { BillReading } from "@/bill-reader/schema";
-import { Ledger } from "@/components/ledger/Ledger";
+import { DisputeDesk } from "@/components/dispute/DisputeDesk";
 import type { Envelope } from "@/lib/api-envelope";
 import type { OpenedBill, SandboxReceipt } from "@/sandbox/open-bill";
 import { LineItemsEditor } from "./LineItemsEditor";
@@ -177,7 +177,7 @@ export function UploadPanel() {
           <h2 id="result-heading" className={styles.resultHeading}>
             3. Your Bill, checked
           </h2>
-          <Ledger
+          <DisputeDesk
             bill={{
               provider: state.reading.provider,
               accountNumber: state.reading.accountNumber,
