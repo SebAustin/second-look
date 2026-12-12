@@ -315,12 +315,104 @@ a.mark:focus-visible {
 }
 
 @media (max-width: 40rem) {
-  .table th,
-  .table td {
-    padding: var(--space-2);
+  .tableScroll {
+    padding-inline: var(--space-4);
   }
 
-  .table {
+  .table,
+  .table tbody,
+  .table tfoot {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Line 1: service and amount. Line 2: date, code, units, then the multiple and marks at the right. */
+  .table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-rule-faint);
+  }
+
+  .table tbody td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
     font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+
+  .table tbody td:nth-child(3) {
+    order: 1;
+    flex: 1 1 calc(100% - 7rem);
+    font-size: var(--text-base);
+    color: var(--color-ink);
+  }
+
+  .table tbody td:nth-child(5) {
+    order: 2;
+    flex: 0 0 auto;
+    font-size: var(--text-base);
+    color: var(--color-ink);
+  }
+
+  .table tbody td:nth-child(1) {
+    order: 3;
+  }
+
+  .table tbody td:nth-child(2) {
+    order: 4;
+    color: var(--color-ink);
+  }
+
+  .table tbody td:nth-child(4) {
+    order: 5;
+  }
+
+  .table tbody td:nth-child(4)::before {
+    content: "× ";
+  }
+
+  .table tbody td:nth-child(6) {
+    order: 6;
+    margin-left: auto;
+  }
+
+  .table tbody td:nth-child(7) {
+    order: 7;
+  }
+
+  .table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .table tfoot th,
+  .table tfoot td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .table tfoot tr:first-child {
+    margin-top: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .table tfoot td:empty {
+    display: none;
   }
 }

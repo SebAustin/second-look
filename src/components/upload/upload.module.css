@@ -29,6 +29,7 @@
 
 .form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   justify-items: start;
   margin-top: var(--space-6);
@@ -39,6 +40,9 @@
 }
 
 .file {
+  /* A native file input has its own minimum width; let it shrink with the sheet. */
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   font: inherit;
 }

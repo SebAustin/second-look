@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auditLineItems, medicareMultiple } from "@/audit/audit";
+import { Colophon } from "@/components/colophon/Colophon";
 import { DisputeDesk } from "@/components/dispute/DisputeDesk";
 import { getReferenceData } from "@/reference-data/reference-data";
 import { SAMPLE_BILLS, type SampleBill } from "@/samples/sample-bills";
@@ -28,6 +29,12 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
           Each line goes through four fixed Checks. Anything marked comes with the evidence that proves it, and you decide
           what to contest.
         </p>
+        <p className={styles.actions}>
+          <Link href="/check" className={styles.primary}>
+            Check your own Bill
+          </Link>
+          <span className={styles.or}>or look at a sample below</span>
+        </p>
       </header>
 
       <main className={styles.main}>
@@ -43,23 +50,13 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
             ))}
           </ul>
         </nav>
-        <p className={styles.own}>
-          <Link href="/check">Check your own Bill →</Link>
-        </p>
 
         <DisputeDesk key={bill.id} bill={bill} findings={findings} multiples={multiples} />
       </main>
 
-      <footer className={styles.footer}>
-        <p>
-          Sample bills are invented. Reference Data behind the Checks: Medicare rates from {provenance.rates}; units limits
-          from {provenance.unitLimits}; coding pairs from {provenance.codingPairs}.
-        </p>
-        <p>
-          Second Look applies Medicare practitioner coding rules and physician fee schedule rates. Private insurers are not
-          bound by them, and a hospital&apos;s own facility charges follow different schedules. It is not legal or medical
-          advice.
-        </p>
+      <footer>
+        <p className={styles.footer}>Sample bills are invented: the provider, the patient and the charges are not real.</p>
+        <Colophon provenance={provenance} />
       </footer>
     </div>
   );

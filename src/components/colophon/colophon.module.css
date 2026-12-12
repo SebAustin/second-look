@@ -1,0 +1,103 @@
+.colophon {
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 3px double var(--color-ink);
+}
+
+.heading {
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+  /* Hairlines between cells, like a ruled ledger, without doubling at the edges. */
+  border-top: 1px solid var(--color-rule);
+  border-left: 1px solid var(--color-rule);
+}
+
+.cell {
+  counter-increment: part;
+  padding: var(--space-6);
+  border-right: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.cell:hover {
+  background: var(--color-paper);
+}
+
+.role {
+  font-family: var(--font-data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.role::before {
+  content: counter(part, decimal-leading-zero) "  ";
+  color: var(--color-error);
+}
+
+.who {
+  margin-block: var(--space-2) var(--space-3);
+  font-size: var(--text-lead);
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.cell code {
+  font-family: var(--font-data);
+  color: var(--color-ink);
+}
+
+.sources {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.sources dt {
+  font-family: var(--font-data);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+}
+
+.sources dd {
+  margin: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.limits {
+  margin-top: var(--space-8);
+  max-width: 48rem;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.limitsHeading {
+  font-size: var(--text-base);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.limits ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding-left: 1.1em;
+}
