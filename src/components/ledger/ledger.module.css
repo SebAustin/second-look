@@ -111,7 +111,22 @@
 .table tfoot .inQuestion td {
   border-top: 0;
   padding-top: 0;
+}
+
+.table tfoot .inQuestion[data-kind="error"] {
   color: var(--color-error);
+}
+
+.table tfoot .inQuestion[data-kind="negotiable"] {
+  color: var(--color-negotiable);
+}
+
+.multiple {
+  color: var(--color-ink-soft);
+}
+
+.table abbr {
+  text-decoration: none;
 }
 
 .data {

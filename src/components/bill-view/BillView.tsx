@@ -35,12 +35,13 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
           </ul>
         </nav>
 
-        <Ledger bill={bill} findings={findings} />
+        <Ledger bill={bill} findings={findings} referenceData={SAMPLE_REFERENCE_DATA} />
       </main>
 
       <footer className={styles.footer}>
         <p>
-          Sample bills are invented. Second Look applies Medicare coding rules, which private insurers are not bound by. It
+          Sample bills are invented, and the Medicare limits, pairs and rates behind them are illustrative values, not
+          Medicare data. Second Look applies Medicare coding rules, which private insurers are not bound by. It
           is not legal or medical advice.
         </p>
       </footer>

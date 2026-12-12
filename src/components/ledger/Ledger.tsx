@@ -1,9 +1,10 @@
-import type { Finding, LineItem } from "@/audit/types";
+import { medicareMultiple } from "@/audit/audit";
+import type { Finding, FindingKind, LineItem, ReferenceData } from "@/audit/types";
 import { formatCents, formatDate } from "@/lib/format";
 import type { SampleBill } from "@/samples/sample-bills";
 import styles from "./ledger.module.css";
 
-type LedgerProps = Readonly<{ bill: SampleBill; findings: readonly Finding[] }>;
+type LedgerProps = Readonly<{ bill: SampleBill; findings: readonly Finding[]; referenceData: ReferenceData }>;
 
 const KIND_LABEL = { error: "Error", negotiable: "Negotiable" } as const;
 
@@ -22,9 +23,20 @@ const findingIndexesFor = (lineItem: LineItem, findings: readonly Finding[]): nu
 
 const sumCents = (amounts: readonly number[]) => amounts.reduce((total, amount) => total + amount, 0);
 
-export function Ledger({ bill, findings }: LedgerProps) {
+const inQuestionFor = (findings: readonly Finding[], kind: FindingKind) =>
+  sumCents(findings.filter((finding) => finding.kind === kind).map((finding) => finding.amountInQuestionCents));
+
+const TOTAL_LABEL = { error: "Errors to correct", negotiable: "Open to negotiation" } as const;
+const KINDS: readonly FindingKind[] = ["error", "negotiable"];
+
+/** An Error outranks a Negotiable Finding when a row carries both. */
+const rowKind = (marks: readonly number[], findings: readonly Finding[]): FindingKind | undefined => {
+  const kinds = marks.map((index) => findings[index].kind);
+  return kinds.includes("error") ? "error" : kinds[0];
+};
+
+export function Ledger({ bill, findings, referenceData }: LedgerProps) {
   const billTotal = sumCents(bill.lineItems.map((lineItem) => lineItem.amountCents));
-  const inQuestion = sumCents(findings.map((finding) => finding.amountInQuestionCents));
 
   return (
     <section className={styles.sheet} aria-labelledby="bill-heading">
@@ -66,6 +78,9 @@ export function Ledger({ bill, findings }: LedgerProps) {
                 <th scope="col" className={styles.numeric}>
                   Amount
                 </th>
+                <th scope="col" className={styles.numeric}>
+                  <abbr title="Charge per unit as a multiple of the Medicare rate">× Medicare</abbr>
+                </th>
                 <th scope="col">
                   <span className={styles.srOnly}>Findings</span>
                 </th>
@@ -74,7 +89,8 @@ export function Ledger({ bill, findings }: LedgerProps) {
             <tbody>
               {bill.lineItems.map((lineItem) => {
                 const marks = findingIndexesFor(lineItem, findings);
-                const kind = marks.length > 0 ? findings[marks[0]].kind : undefined;
+                const kind = rowKind(marks, findings);
+                const multiple = medicareMultiple(lineItem, referenceData);
                 return (
                   <tr key={lineItem.id} data-kind={kind}>
                     <td className={styles.data}>{formatDate(lineItem.serviceDate)}</td>
@@ -85,6 +101,9 @@ export function Ledger({ bill, findings }: LedgerProps) {
                     <td>{lineItem.label}</td>
                     <td className={`${styles.data} ${styles.numeric}`}>{lineItem.units}</td>
                     <td className={`${styles.data} ${styles.numeric}`}>{formatCents(lineItem.amountCents)}</td>
+                    <td className={`${styles.data} ${styles.numeric} ${styles.multiple}`}>
+                      {multiple === undefined ? <span aria-label="No Medicare rate">–</span> : `${multiple.toFixed(1)}×`}
+                    </td>
                     <td className={styles.marks}>
                       {marks.map((index) => (
                         <a key={index} href={`#${noteId(index)}`} className={styles.mark} data-kind={findings[index].kind}>
@@ -105,17 +124,17 @@ export function Ledger({ bill, findings }: LedgerProps) {
                   Total billed
                 </th>
                 <td className={`${styles.data} ${styles.numeric}`}>{formatCents(billTotal)}</td>
-                <td />
+                <td colSpan={2} />
               </tr>
-              {findings.length > 0 && (
-                <tr className={styles.inQuestion}>
+              {KINDS.filter((kind) => inQuestionFor(findings, kind) > 0).map((kind) => (
+                <tr key={kind} className={styles.inQuestion} data-kind={kind}>
                   <th scope="row" colSpan={4}>
-                    In question
+                    {TOTAL_LABEL[kind]}
                   </th>
-                  <td className={`${styles.data} ${styles.numeric}`}>{formatCents(inQuestion)}</td>
-                  <td />
+                  <td className={`${styles.data} ${styles.numeric}`}>{formatCents(inQuestionFor(findings, kind))}</td>
+                  <td colSpan={2} />
                 </tr>
-              )}
+              ))}
             </tfoot>
           </table>
         </div>

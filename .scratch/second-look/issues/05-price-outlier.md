@@ -7,8 +7,13 @@
 **Status:** ready-for-agent
 
 - [ ] National rate per code is computed from the fee schedule and stored in the snapshot
-- [ ] The threshold is one named constant, initially 5
-- [ ] Built test-first, including the exact boundary and a code with no rate
-- [ ] Each Line Item with a rate displays its multiple
-- [ ] Negotiable Findings use a different colour and wording from Errors
-- [ ] The ledger shows totals in question for Errors and for Negotiable Findings separately
+- [x] The threshold is one named constant, initially 5
+- [x] Built test-first, including the exact boundary and a code with no rate
+- [x] Each Line Item with a rate displays its multiple
+- [x] Negotiable Findings use a different colour and wording from Errors
+- [x] The ledger shows totals in question for Errors and for Negotiable Findings separately
+
+## Comments
+
+- Price Outlier Check, the per-line Medicare multiple, the Negotiable kind and split totals are built and tested.
+- Not done: computing real national rates from the fee schedule (depends on the fetch script in 03).

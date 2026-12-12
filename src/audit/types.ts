@@ -32,7 +32,28 @@ export type Finding = Readonly<{
   evidence: Evidence;
 }>;
 
-/** Dated snapshot of Medicare rule and rate tables. Tables arrive with later Checks. */
+/** Whether a units limit applies to each Line Item or to a whole service date. */
+export type UnitLimitBasis = "line" | "date";
+
+export type UnitLimit = Readonly<{ maxUnits: number; basis: UnitLimitBasis }>;
+
+/**
+ * A correct-coding pair: columnTwo is a component of columnOne and should not be billed beside it.
+ * modifierIndicator: 0 = never overridable, 1 = a modifier may override, 9 = not applicable.
+ */
+export type CodingPair = Readonly<{
+  columnOne: string;
+  columnTwo: string;
+  effectiveDate: string;
+  deletionDate?: string;
+  modifierIndicator: 0 | 1 | 9;
+}>;
+
+/** Dated snapshot of Medicare rule and rate tables. */
 export type ReferenceData = Readonly<{
   snapshotDate: string;
+  unitLimits: Readonly<Record<string, UnitLimit>>;
+  codingPairs: readonly CodingPair[];
+  /** National Medicare rate per unit, in cents. */
+  medicareRatesCents: Readonly<Record<string, number>>;
 }>;
