@@ -7,7 +7,7 @@ export type SampleBill = Readonly<{
   provider: string;
   patient: string;
   accountNumber: string;
-  statementDate: string;
+  billDate: string;
   lineItems: readonly LineItem[];
 }>;
 
@@ -35,7 +35,7 @@ const EMERGENCY_VISIT: readonly LineItem[] = [
 const HOSPITAL = {
   provider: "Lakeshore General Hospital (sample)",
   patient: "Jordan Avery (sample patient)",
-  statementDate: "2026-11-21",
+  billDate: "2026-11-21",
 } as const;
 
 export const SAMPLE_BILLS: readonly SampleBill[] = [

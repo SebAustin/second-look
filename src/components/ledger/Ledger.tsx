@@ -1,10 +1,24 @@
-import { formatMultiple, medicareMultiple } from "@/audit/audit";
-import type { Finding, FindingKind, LineItem, ReferenceData } from "@/audit/types";
+import { formatMultiple } from "@/audit/checks/price-outlier";
+import type { Finding, FindingKind, LineItem } from "@/audit/types";
 import { formatCents, formatDate } from "@/lib/format";
-import type { SampleBill } from "@/samples/sample-bills";
 import styles from "./ledger.module.css";
 
-type LedgerProps = Readonly<{ bill: SampleBill; findings: readonly Finding[]; referenceData: ReferenceData }>;
+/** What the ledger needs to know about a Bill, whether a sample or an upload. */
+export type LedgerBill = Readonly<{
+  provider: string;
+  patient?: string;
+  accountNumber?: string;
+  /** ISO date, or empty when the Bill does not print one. */
+  billDate: string;
+  lineItems: readonly LineItem[];
+}>;
+
+type LedgerProps = Readonly<{
+  bill: LedgerBill;
+  findings: readonly Finding[];
+  /** Multiple of the Medicare rate per Line Item id, where a rate exists. */
+  multiples: Readonly<Record<string, number>>;
+}>;
 
 const KIND_LABEL = { error: "Error", negotiable: "Negotiable" } as const;
 
@@ -35,7 +49,7 @@ const rowKind = (marks: readonly number[], findings: readonly Finding[]): Findin
   return kinds.includes("error") ? "error" : kinds[0];
 };
 
-export function Ledger({ bill, findings, referenceData }: LedgerProps) {
+export function Ledger({ bill, findings, multiples }: LedgerProps) {
   const billTotal = sumCents(bill.lineItems.map((lineItem) => lineItem.amountCents));
 
   return (
@@ -44,22 +58,28 @@ export function Ledger({ bill, findings, referenceData }: LedgerProps) {
         <div>
           <p className={styles.eyebrow}>Itemized bill</p>
           <h2 id="bill-heading" className={styles.provider}>
-            {bill.provider}
+            {bill.provider || "Provider not stated"}
           </h2>
         </div>
         <dl className={styles.meta}>
-          <div>
-            <dt>Patient</dt>
-            <dd>{bill.patient}</dd>
-          </div>
-          <div>
-            <dt>Account</dt>
-            <dd className={styles.data}>{bill.accountNumber}</dd>
-          </div>
-          <div>
-            <dt>Bill date</dt>
-            <dd>{formatDate(bill.statementDate)}</dd>
-          </div>
+          {bill.patient && (
+            <div>
+              <dt>Patient</dt>
+              <dd>{bill.patient}</dd>
+            </div>
+          )}
+          {bill.accountNumber && (
+            <div>
+              <dt>Account</dt>
+              <dd className={styles.data}>{bill.accountNumber}</dd>
+            </div>
+          )}
+          {bill.billDate && (
+            <div>
+              <dt>Bill date</dt>
+              <dd>{formatDate(bill.billDate)}</dd>
+            </div>
+          )}
         </dl>
       </header>
 
@@ -90,7 +110,7 @@ export function Ledger({ bill, findings, referenceData }: LedgerProps) {
               {bill.lineItems.map((lineItem) => {
                 const marks = findingIndexesFor(lineItem, findings);
                 const kind = rowKind(marks, findings);
-                const multiple = medicareMultiple(lineItem, referenceData);
+                const multiple = multiples[lineItem.id];
                 return (
                   <tr key={lineItem.id} data-kind={kind}>
                     <td className={styles.data}>{formatDate(lineItem.serviceDate)}</td>

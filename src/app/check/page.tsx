@@ -5,6 +5,9 @@ import styles from "./check.module.css";
 
 export const metadata: Metadata = { title: "Open your Bill — Second Look" };
 
+/** The page is one interactive panel; there is no partial shell worth validating for instant navigation. */
+export const instant = false;
+
 export default function CheckPage() {
   return (
     <div className={styles.page}>

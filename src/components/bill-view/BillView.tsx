@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { auditLineItems } from "@/audit/audit";
+import { auditLineItems, medicareMultiple } from "@/audit/audit";
 import { Ledger } from "@/components/ledger/Ledger";
 import { SAMPLE_BILLS, SAMPLE_REFERENCE_DATA, type SampleBill } from "@/samples/sample-bills";
 import styles from "./bill-view.module.css";
@@ -7,6 +7,12 @@ import styles from "./bill-view.module.css";
 /** The whole page for one Bill: masthead, sample picker, audited ledger. */
 export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
   const findings = auditLineItems(bill.lineItems, SAMPLE_REFERENCE_DATA);
+  const multiples = Object.fromEntries(
+    bill.lineItems.flatMap((lineItem) => {
+      const multiple = medicareMultiple(lineItem, SAMPLE_REFERENCE_DATA);
+      return multiple === undefined ? [] : [[lineItem.id, multiple]];
+    }),
+  );
 
   return (
     <div className={styles.page}>
@@ -38,7 +44,7 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
           <Link href="/check">Check your own Bill →</Link>
         </p>
 
-        <Ledger bill={bill} findings={findings} referenceData={SAMPLE_REFERENCE_DATA} />
+        <Ledger bill={bill} findings={findings} multiples={multiples} />
       </main>
 
       <footer className={styles.footer}>
