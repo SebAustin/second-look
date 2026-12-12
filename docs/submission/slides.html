@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Second Look</title><link rel="stylesheet" href="deck.css"><style>@page{size:1280px 720px;margin:0}</style></head><body>
+
+<section class="slide">
+  <p class="eyebrow">Second Look · Agent Stack 48 · Track 01</p>
+  <h1 style="max-width:640px">Every medical bill deserves a <em class="r">second look.</em></h1>
+  <p class="lead" style="max-width:560px">A specialized agent that audits a US itemized medical bill, proves what it finds, and drafts the dispute letter. The patient decides what to send.</p>
+  <div class="shot" style="right:-70px;top:80px;width:620px;transform:rotate(2.4deg)"><img src="screenshot-ledger.png"></div>
+  <span class="num">01</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The problem</p>
+  <h2>"This seems high" gets nowhere with a billing office.</h2>
+  <ul class="plain">
+    <li>An itemized bill is a list of opaque codes with no reference price beside any of them.</li>
+    <li>The rules that say two charges should have been one are public, and sit in files no patient opens.</li>
+    <li>A patient can feel a bill is wrong and still have nothing specific to say.</li>
+    <li>A billing office has to answer an objection that names the line, the rule and the amount.</li>
+  </ul>
+  <span class="num">02</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">What it does</p>
+  <h2>Upload a bill. Get findings you can prove.</h2>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="cell"><p class="k"><b>01</b> Open</p><p class="t">In a sandbox</p>The PDF is opened on a throwaway machine, never on our server, then the machine is destroyed.</div>
+    <div class="cell"><p class="k"><b>02</b> Read</p><p class="t">You confirm</p>A model reads the lines. You correct anything it misread before anything is checked.</div>
+    <div class="cell"><p class="k"><b>03</b> Check</p><p class="t">Four fixed rules</p>Plain code against Medicare's tables. No model decides a finding.</div>
+    <div class="cell"><p class="k"><b>04</b> Decide</p><p class="t">You choose</p>Each finding carries its evidence. Tick the ones worth contesting.</div>
+    <div class="cell"><p class="k"><b>05</b> Write</p><p class="t">A letter</p>Drafted from your choices. Edit, copy, print. Nothing is ever sent for you.</div>
+  </div>
+  <span class="num">03</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The four checks</p>
+  <table>
+    <tr><th>Check</th><th>Finds</th><th>Evidence</th><th>Kind</th></tr>
+    <tr><td>Duplicate</td><td>The same service billed twice on one date</td><td>The bill's own lines</td><td class="err">Error</td></tr>
+    <tr><td>Unbundling</td><td>A component billed beside the service that includes it</td><td>Medicare's correct-coding pair and its date</td><td class="err">Error</td></tr>
+    <tr><td>Quantity Anomaly</td><td>More units than Medicare's limit for the code</td><td>The published limit</td><td class="err">Error</td></tr>
+    <tr><td>Price Outlier</td><td>A charge at five times the Medicare rate or more</td><td>The Physician Fee Schedule rate</td><td class="neg">Negotiable</td></tr>
+  </table>
+  <p class="lead" style="font-size:22px;max-width:1040px">An <span class="err">Error</span> asks the provider to correct the charge or document why it is justified. A <span class="neg">Negotiable</span> finding is a lawful price; the letter asks for a reduction and says it is not being called an error.</p>
+  <span class="num">04</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Why it can be trusted</p>
+  <h2>The model reads and writes. It never judges.</h2>
+  <ul class="plain">
+    <li><strong>Findings come from rule code.</strong> Each one cites the table row or the bill lines that prove it.</li>
+    <li><strong>The patient confirms the reading</strong> before any check runs, so a misread line cannot become a finding unseen.</li>
+    <li><strong>The letter is checked after the model words it.</strong> A draft that alleges wrongdoing, drops an amount, or names a figure found in no finding is replaced by a fixed template.</li>
+    <li><strong>No dollar is counted twice.</strong> Amounts are reconciled across checks and never exceed what was billed.</li>
+  </ul>
+  <span class="num">05</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">The stack, and what each part does</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="cell"><p class="k"><b>Sandcovery</b></p><p class="t">Opens the file</p>Every upload gets its own ephemeral sandbox, destroyed before we answer. The page shows the real stages live and a receipt after.</div>
+    <div class="cell"><p class="k"><b>Wellknown</b></p><p class="t">Cross-checks the rate</p>At audit time the app finds a live Medicare-rate server in the index and asks for its figure. Our own MCP server is listed there too.</div>
+    <div class="cell"><p class="k"><b>BoxLite Cloud</b></p><p class="t">Hosts it all</p>The site and its MCP endpoint run in one long-lived box behind a public URL, updated in place with one command.</div>
+    <div class="cell"><p class="k"><b>Claude</b></p><p class="t">Reads and words</p>Turns bill text into structured lines and rewords the letter. Both outputs are validated.</div>
+    <div class="cell"><p class="k"><b>MCP</b></p><p class="t">For other agents</p>Two tools: <span class="mono" style="font-size:15px">audit_line_items</span> and <span class="mono" style="font-size:15px">draft_dispute_letter</span>. A letter can only be built from findings the server produced.</div>
+    <div class="cell"><p class="k"><b>CMS data</b></p><p class="t">The reference</p>Medicare's fee schedule, units limits and correct-coding pairs. Kept out of the repository; the page names each source.</div>
+  </div>
+  <span class="num">06</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Running on real Medicare data</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:40px">
+    <div class="cell"><p class="big">7,653</p><p class="t">rates</p>From the October 2026 Physician Fee Schedule file.</div>
+    <div class="cell"><p class="big">12,637</p><p class="t">units limits</p>From the practitioner Medically Unlikely Edits table.</div>
+    <div class="cell"><p class="big">1,768,392</p><p class="t">coding pairs</p>From the practitioner correct-coding edit files.</div>
+  </div>
+  <ul class="plain" style="font-size:21px">
+    <li>The fee schedule gives <strong>$33.07</strong> for the sample's imaging code. The live server found through Wellknown independently returned <strong>$33.07</strong>.</li>
+    <li>Real data caught something our made-up test data missed: the visit and the injection in our own samples are a genuine Medicare pair. We fixed the samples the way a real coder would, with a modifier.</li>
+  </ul>
+  <span class="num">07</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Human + AI</p>
+  <h2>The patient decides three times. The agent never acts for them.</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="cell"><p class="k"><b>1</b> What was read</p><p class="t">"Is this my bill?"</p>The extracted lines are editable. The checks run only on what the patient confirms.</div>
+    <div class="cell"><p class="k"><b>2</b> What to contest</p><p class="t">"Is this worth it?"</p>Nothing is pre-selected. Each finding shows its evidence and the amount at stake.</div>
+    <div class="cell"><p class="k"><b>3</b> What to send</p><p class="t">"Do I send this?"</p>The letter is theirs to edit, print and send. The app has no send feature at all.</div>
+  </div>
+  <p class="lead" style="font-size:22px;max-width:1040px">It turns a feeling ("this seems wrong") into a specific, sourced request that a person can stand behind.</p>
+  <span class="num">08</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Limits, stated plainly</p>
+  <ul class="plain" style="font-size:21px;margin-top:34px">
+    <li>Medicare's rules are a reference, not a verdict: private insurers are not bound by them, and hospital facility charges follow other schedules.</li>
+    <li>Only PDFs with a text layer. Photos and scans are next.</li>
+    <li>On the free sandbox pool, isolation is at the parser process, not the whole machine. The code uses a fully network-blocked sandbox when a provider offers one.</li>
+    <li>An upload takes about 45 seconds, nearly all of it the sandbox starting.</li>
+    <li>The checks, letter rules and data loader are unit-tested (87 tests). The flow was verified by hand; there is no end-to-end test yet.</li>
+    <li>CPT codes are licensed by the AMA. A production version needs that licence.</li>
+  </ul>
+  <span class="num">09</span>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Try it</p>
+  <h2 style="max-width:1100px">Second Look</h2>
+  <ul class="plain" style="font-size:22px;margin-top:36px">
+    <li><strong>Live demo</strong> &nbsp; <span class="mono" style="font-size:18px">3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai</span></li>
+    <li><strong>MCP endpoint</strong> &nbsp; <span class="mono" style="font-size:18px">…proxy.boxlite.ai/mcp</span></li>
+    <li><strong>Code</strong> &nbsp; <span class="mono" style="font-size:18px">github.com/SebAustin/second-look</span></li>
+    <li><strong>Wellknown</strong> &nbsp; <span class="mono" style="font-size:18px">wellknown.network/agents/second-look-medical-bill-audit</span></li>
+  </ul>
+  <p class="lead" style="font-size:22px">Not legal or medical advice. Sample bills are invented.</p>
+  <span class="stamp" style="position:absolute;right:120px;bottom:70px">Checked</span>
+  <span class="num">10</span>
+</section>
+</body></html>
