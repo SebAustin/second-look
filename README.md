@@ -20,6 +20,21 @@ pnpm dev
 
 Then open http://localhost:3000. `pnpm test` runs the audit and letter tests.
 
+## Use it from an agent (MCP)
+
+The app is also an MCP server (Streamable HTTP, stateless) at `/mcp`:
+
+- `audit_line_items`: takes a bill's line items and returns Findings with Evidence and the amount in question.
+- `draft_dispute_letter`: takes the same line items and the indexes of the Findings to contest, re-runs the audit, and returns a letter. A letter can therefore only contain Findings the server produced. Nothing is sent.
+
+```bash
+pnpm mcp:example https://3000-d-6a70686f7879504f6f4f4772.proxy.boxlite.ai/mcp
+```
+
+[scripts/mcp-example.mts](scripts/mcp-example.mts) is a complete client: it lists the tools, audits a small bill and drafts a letter.
+
+The server is listed in the Wellknown index: https://wellknown.network/agents/second-look-medical-bill-audit (self-submitted, unverified).
+
 ## Deploy
 
 ```bash
