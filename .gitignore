@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# licensed Reference Data snapshot (see docs/adr/0002)
+/data/
+
+# local tooling
+.remember/
+.claude/settings.local.json
+node_modules/
+.next/
+.DS_Store
