@@ -19,3 +19,4 @@
 - PDFs only. Photos and scanned PDFs (no text layer) are not handled yet; they need the vision model (ticket 06).
 - Not verified: the upload form itself was not clicked through in a browser (the route was exercised with curl). No automated test covers the sandbox module.
 - The Sandcovery SDK reports unexpected exceptions to its vendor via PostHog unless `SANDCOVERY_TELEMETRY_DISABLED=1`; that is set in `.env.example`.
+- The open route now streams one JSON line per real sandbox stage (starting, copying, reading, destroying) before the result, and the page shows them with a timer. Measured locally: about 39 s to start the machine, then about 6 s for the rest.

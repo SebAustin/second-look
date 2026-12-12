@@ -1,0 +1,187 @@
+.stage {
+  /* Room for the tilt and the notes that hang off the right edge. */
+  padding: var(--space-6) var(--space-12) var(--space-8) var(--space-4);
+}
+
+.sheet {
+  position: relative;
+  max-width: 23rem;
+  padding: var(--space-6);
+  background: var(--color-paper);
+  border-left: 3px double var(--color-rule);
+  box-shadow: var(--shadow-sheet);
+  transform: rotate(2.2deg);
+  animation: settle 700ms var(--ease-out) both;
+}
+
+.eyebrow {
+  font-family: var(--font-data);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.rows {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.rows li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-rule-faint);
+}
+
+.amount {
+  position: relative;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Red pen through the repeated line, drawn left to right. */
+.struck {
+  position: relative;
+}
+
+.struck::after {
+  content: "";
+  position: absolute;
+  inset: 50% -0.2em auto -0.2em;
+  border-top: 2px solid var(--color-error);
+  transform: rotate(-1.5deg);
+  clip-path: inset(0 100% 0 0);
+  animation: draw 500ms var(--ease-out) 900ms forwards;
+}
+
+/* Blue pencil box around the price that is far above the Medicare rate. */
+.boxed::after {
+  content: "";
+  position: absolute;
+  inset: -0.25em -0.45em;
+  border: 1.5px dashed var(--color-negotiable);
+  border-radius: 3px;
+  opacity: 0;
+  transform: scale(1.25);
+  animation: pop 400ms var(--ease-out) 1500ms forwards;
+}
+
+/* Margin jottings, hanging off the sheet's right edge. */
+.jot {
+  position: absolute;
+  left: calc(100% + var(--space-3));
+  top: 50%;
+  white-space: nowrap;
+  font-style: italic;
+  font-size: var(--text-small);
+  opacity: 0;
+  transform: translateY(-50%) rotate(-4deg);
+}
+
+.jotRed {
+  color: var(--color-error);
+  animation: jot 400ms var(--ease-out) 1250ms forwards;
+}
+
+.jotBlue {
+  color: var(--color-negotiable);
+  animation: jot 400ms var(--ease-out) 1750ms forwards;
+}
+
+.stamp {
+  position: absolute;
+  right: var(--space-4);
+  bottom: calc(-1 * var(--space-6));
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-clear);
+  border-radius: 4px;
+  color: var(--color-clear);
+  background: var(--color-paper);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: rotate(-9deg) scale(1.6);
+  animation: stamp 350ms var(--ease-out) 2200ms forwards;
+}
+
+/* Movement only: the sheet is never hidden, so it stays readable wherever animations do not run. */
+@keyframes settle {
+  from {
+    transform: translateY(1.5rem) rotate(5deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes draw {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes pop {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jot {
+  to {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-4deg);
+  }
+}
+
+@keyframes stamp {
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+/* With motion reduced, show the finished annotations at once instead of leaving them hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .struck::after,
+  .boxed::after,
+  .jot,
+  .stamp {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+}
+
+@media (max-width: 30rem) {
+  .stage {
+    padding-right: var(--space-4);
+  }
+
+  /* No room beside the sheet on a phone: the notes sit under their row instead. */
+  .rows li {
+    flex-wrap: wrap;
+  }
+
+  .jot {
+    position: static;
+    flex-basis: 100%;
+    text-align: right;
+    transform: rotate(-2deg);
+  }
+
+  @keyframes jot {
+    to {
+      opacity: 1;
+      transform: rotate(-2deg);
+    }
+  }
+}

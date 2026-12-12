@@ -157,19 +157,29 @@ export function DisputeDesk({ bill, findings, multiples }: Props) {
                 <label htmlFor="letter-text" className={styles.letterLabel}>
                   Your draft. Fill in the bracketed parts and change anything you like.
                 </label>
-                <textarea
-                  id="letter-text"
-                  className={styles.text}
-                  rows={24}
-                  value={letter.text}
-                  onChange={(event) => setLetter({ ...letter, text: event.target.value, hasCopied: false })}
-                />
+                <div className={styles.page}>
+                  <textarea
+                    id="letter-text"
+                    className={styles.text}
+                    rows={Math.max(24, letter.text.split("\n").length + 4)}
+                    value={letter.text}
+                    spellCheck
+                    onChange={(event) => setLetter({ ...letter, text: event.target.value, hasCopied: false })}
+                  />
+                </div>
+                {/* A textarea prints only what is scrolled into view, so printing uses this copy instead. */}
+                <div className={styles.printOnly} data-print-letter>
+                  {letter.text}
+                </div>
                 <div className={styles.actions}>
                   <button type="button" className={styles.button} onClick={() => handleCopy(letter.text)}>
                     {letter.hasCopied ? "Copied" : "Copy"}
                   </button>
                   <button type="button" className={styles.linkButton} onClick={() => download(letter.text)}>
                     Download as text
+                  </button>
+                  <button type="button" className={styles.linkButton} onClick={() => window.print()}>
+                    Print
                   </button>
                 </div>
                 <p className={styles.note}>

@@ -37,5 +37,6 @@
     0 18px 40px -18px oklch(22% 0.02 260 / 0.28);
 
   --duration-fast: 150ms;
+  --duration-normal: 300ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

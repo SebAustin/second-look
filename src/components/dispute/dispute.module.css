@@ -82,17 +82,42 @@
   font-weight: 600;
 }
 
+/* The letter sits on its own sheet of paper, set like correspondence rather than like a form field. */
+.page {
+  max-width: 46rem;
+  padding: clamp(1.5rem, 1rem + 4vw, 4rem) clamp(1.25rem, 0.5rem + 5vw, 4.5rem);
+  background: oklch(99.5% 0.004 90);
+  border: 1px solid var(--color-rule-faint);
+  box-shadow: var(--shadow-sheet);
+  /* A slight tilt at rest that straightens when you start writing. */
+  transform: rotate(-0.4deg);
+  transform-origin: 50% 0;
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.page:focus-within {
+  transform: rotate(0deg);
+}
+
 .text {
+  display: block;
   width: 100%;
-  padding: var(--space-6);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-sheet);
-  background: var(--color-paper-shade);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-ink);
   font-family: var(--font-text);
   font-size: var(--text-base);
-  line-height: 1.6;
-  resize: vertical;
+  line-height: 1.7;
+  resize: none;
+}
+
+.text:focus-visible {
+  outline: 0;
+}
+
+.printOnly {
+  display: none;
 }
 
 .actions {

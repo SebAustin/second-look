@@ -100,6 +100,34 @@
   box-shadow: inset 3px 0 0 var(--color-negotiable);
 }
 
+/* Pointing at a Finding lights up its rows and its note, and quietens the rest. */
+.table tbody tr,
+.note {
+  transition: opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.table tbody tr[data-link="dimmed"],
+.note[data-link="dimmed"] {
+  opacity: 0.45;
+}
+
+.table tbody tr[data-link="active"] {
+  box-shadow: inset 6px 0 0 currentColor;
+}
+
+.table tbody tr[data-link="active"][data-kind="error"] {
+  box-shadow: inset 6px 0 0 var(--color-error);
+}
+
+.table tbody tr[data-link="active"][data-kind="negotiable"] {
+  box-shadow: inset 6px 0 0 var(--color-negotiable);
+}
+
+.note[data-link="active"] {
+  background: var(--color-paper);
+  border-left-width: 6px;
+}
+
 .table tfoot th,
 .table tfoot td {
   border-bottom: 0;

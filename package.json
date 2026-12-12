@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "deploy:boxlite": "tsx --env-file=.env.local scripts/deploy-boxlite.mts",
     "mcp:example": "tsx scripts/mcp-example.mts",
-    "reference-data": "tsx scripts/build-reference-data.mts"
+    "reference-data": "tsx scripts/build-reference-data.mts",
+    "sample-pdf": "tsx scripts/make-sample-pdf.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auditLineItems, medicareMultiple } from "@/audit/audit";
 import { Colophon } from "@/components/colophon/Colophon";
 import { DisputeDesk } from "@/components/dispute/DisputeDesk";
+import { HeroBill } from "@/components/hero/HeroBill";
 import { getReferenceData } from "@/reference-data/reference-data";
 import { SAMPLE_BILLS, type SampleBill } from "@/samples/sample-bills";
 import styles from "./bill-view.module.css";
@@ -21,6 +22,7 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
   return (
     <div className={styles.page}>
       <header className={styles.masthead}>
+        <div className={styles.pitch}>
         <p className={styles.wordmark}>Second Look</p>
         <h1 className={styles.title}>
           Every medical bill deserves a <em>second look.</em>
@@ -35,6 +37,8 @@ export function BillView({ bill }: Readonly<{ bill: SampleBill }>) {
           </Link>
           <span className={styles.or}>or look at a sample below</span>
         </p>
+        </div>
+        <HeroBill />
       </header>
 
       <main className={styles.main}>

@@ -29,6 +29,9 @@ export type SandboxReceipt = Readonly<{
 
 export type OpenedBill = Readonly<{ text: string; pageCount: number; receipt: SandboxReceipt }>;
 
+/** What the sandbox is doing right now, reported as it happens so the patient is not left watching a spinner. */
+export type SandboxStage = "starting" | "copying" | "reading" | "destroying";
+
 export class SandboxError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
@@ -78,11 +81,12 @@ const uploadInputs = async (client: Client, sandboxId: string, pdf: Uint8Array):
   ]);
 };
 
-export async function openBillInSandbox(pdf: Uint8Array): Promise<OpenedBill> {
+export async function openBillInSandbox(pdf: Uint8Array, onStage: (stage: SandboxStage) => void = () => undefined): Promise<OpenedBill> {
   if (!process.env.SANDCOVERY_API_KEY) throw new SandboxError("The sandbox is not configured.");
 
   const client = new Sandcovery();
   let sandbox: Awaited<ReturnType<typeof createSandbox>>;
+  onStage("starting");
   try {
     sandbox = await createSandbox(client);
   } catch (error) {
@@ -91,7 +95,9 @@ export async function openBillInSandbox(pdf: Uint8Array): Promise<OpenedBill> {
   const createdAt = new Date().toISOString();
 
   try {
+    onStage("copying");
     await uploadInputs(client, sandbox.id, pdf);
+    onStage("reading");
     const result = await client.sandboxes.exec(sandbox.id, {
       command: extractCommand(sandbox.networkIsolation),
       timeout_seconds: EXTRACT_TIMEOUT_SECONDS,
@@ -102,6 +108,7 @@ export async function openBillInSandbox(pdf: Uint8Array): Promise<OpenedBill> {
     if (!extraction.success) throw new SandboxError("The sandbox returned something unexpected.");
 
     // Destroy before answering, so the receipt's teardown time is a fact, not a promise.
+    onStage("destroying");
     await client.sandboxes.destroy(sandbox.id);
     return {
       ...extraction.data,

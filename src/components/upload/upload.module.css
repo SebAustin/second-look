@@ -221,3 +221,78 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.sample {
+  margin-top: var(--space-4);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.progress {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-rule);
+  background: var(--color-paper-shade);
+}
+
+.stages {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.stages li {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--color-ink-soft);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* A ledger tick column: empty box, a pulsing dot for the step in hand, a check when done. */
+.stages li::before {
+  flex: 0 0 1.1rem;
+  font-family: var(--font-data);
+  content: "□";
+}
+
+.stages li[data-state="pending"] {
+  opacity: 0.55;
+}
+
+.stages li[data-state="current"] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.stages li[data-state="current"]::before {
+  content: "●";
+  color: var(--color-error);
+  animation: pulse 1.2s var(--ease-out) infinite alternate;
+}
+
+.stages li[data-state="done"]::before {
+  content: "✓";
+  color: var(--color-clear);
+}
+
+.elapsed {
+  font-family: var(--font-data);
+  font-size: var(--text-lead);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}

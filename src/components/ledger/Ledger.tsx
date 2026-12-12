@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { formatMultiple } from "@/audit/checks/price-outlier";
 import type { Finding, FindingKind, LineItem } from "@/audit/types";
 import type { CrossCheck } from "@/cross-check/cross-check";
@@ -82,6 +85,17 @@ function CrossCheckLine({ check }: Readonly<{ check: CrossCheck | "pending" }>) 
 }
 
 export function Ledger({ bill, findings, multiples, crossChecks, selected, onToggle }: LedgerProps) {
+  // Which Finding the patient is pointing at, by hover or keyboard focus, so its rows and note light up together.
+  const [active, setActive] = useState<number | undefined>();
+  const point = (index: number | undefined) => ({
+    onMouseEnter: () => setActive(index),
+    onMouseLeave: () => setActive(undefined),
+    onFocus: () => setActive(index),
+    onBlur: () => setActive(undefined),
+  });
+  const linkState = (indexes: readonly number[]) =>
+    active === undefined ? undefined : indexes.includes(active) ? "active" : "dimmed";
+
   const billTotal = sumCents(bill.lineItems.map((lineItem) => lineItem.amountCents));
 
   return (
@@ -144,7 +158,7 @@ export function Ledger({ bill, findings, multiples, crossChecks, selected, onTog
                 const kind = rowKind(marks, findings);
                 const multiple = multiples[lineItem.id];
                 return (
-                  <tr key={lineItem.id} data-kind={kind}>
+                  <tr key={lineItem.id} data-kind={kind} data-link={linkState(marks)} {...point(marks[0])}>
                     <td className={styles.data}>{formatDate(lineItem.serviceDate)}</td>
                     <td className={styles.data}>
                       {lineItem.code}
@@ -206,7 +220,14 @@ export function Ledger({ bill, findings, multiples, crossChecks, selected, onTog
           ) : (
             <ol className={styles.notes}>
               {findings.map((finding, index) => (
-                <li key={noteId(index)} id={noteId(index)} className={styles.note} data-kind={finding.kind}>
+                <li
+                  key={noteId(index)}
+                  id={noteId(index)}
+                  className={styles.note}
+                  data-kind={finding.kind}
+                  data-link={linkState([index])}
+                  {...point(index)}
+                >
                   <p className={styles.noteHead}>
                     <span className={styles.mark} data-kind={finding.kind} aria-hidden="true">
                       {index + 1}
