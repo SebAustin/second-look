@@ -1,0 +1,41 @@
+:root {
+  /* Paper and ink */
+  --color-desk: oklch(93% 0.012 85);
+  --color-paper: oklch(98.5% 0.008 90);
+  --color-paper-shade: oklch(96% 0.012 88);
+  --color-ink: oklch(22% 0.02 260);
+  --color-ink-soft: oklch(45% 0.02 260);
+  --color-rule: oklch(84% 0.015 85);
+  --color-rule-faint: oklch(91% 0.012 85);
+
+  /* The two pens: red for an Error, blue pencil for Negotiable */
+  --color-error: oklch(50% 0.19 27);
+  --color-error-wash: oklch(95% 0.035 27);
+  --color-negotiable: oklch(46% 0.13 255);
+  --color-negotiable-wash: oklch(95% 0.03 255);
+  --color-clear: oklch(45% 0.1 155);
+
+  --font-text: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-data: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-small: 0.8125rem;
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+  --text-title: clamp(2.25rem, 1.2rem + 4.2vw, 4.25rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-page: clamp(1rem, 0.4rem + 3vw, 3rem);
+
+  --radius-sheet: 2px;
+  --shadow-sheet: 0 1px 0 oklch(100% 0 0 / 0.7) inset, 0 1px 2px oklch(22% 0.02 260 / 0.08),
+    0 18px 40px -18px oklch(22% 0.02 260 / 0.28);
+
+  --duration-fast: 150ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

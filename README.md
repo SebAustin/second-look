@@ -9,4 +9,13 @@ Built for the Agent Stack 48 hackathon. Work in progress.
 - Language: [GLOSSARY.md](GLOSSARY.md)
 - Decisions: [docs/adr/](docs/adr/)
 
+## Run it
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Then open http://localhost:3000. `pnpm test` runs the audit module tests.
+
 Second Look applies Medicare coding rules and rates. Private insurers are not bound by them. It is not legal or medical advice.

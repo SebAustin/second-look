@@ -1,0 +1,273 @@
+.sheet {
+  background: var(--color-paper);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+  /* A ledger's ruled left edge. */
+  border-left: 3px double var(--color-rule);
+}
+
+.letterhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-page) var(--space-6);
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.eyebrow {
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.provider {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.meta dt {
+  color: var(--color-ink-soft);
+}
+
+.meta dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tableScroll {
+  /* Positioned so visually hidden labels inside the table stay within the scroll area. */
+  position: relative;
+  overflow-x: auto;
+  padding: var(--space-4) var(--space-page) var(--space-8);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-3);
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--color-rule-faint);
+}
+
+.table thead th {
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  border-bottom-color: var(--color-rule);
+}
+
+.table tbody tr {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.table tbody tr:hover {
+  background: var(--color-paper-shade);
+}
+
+.table tbody tr[data-kind="error"] {
+  background: var(--color-error-wash);
+  box-shadow: inset 3px 0 0 var(--color-error);
+}
+
+.table tbody tr[data-kind="negotiable"] {
+  background: var(--color-negotiable-wash);
+  box-shadow: inset 3px 0 0 var(--color-negotiable);
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  border-top: 1px solid var(--color-ink);
+  font-weight: 600;
+}
+
+.table tfoot .inQuestion th,
+.table tfoot .inQuestion td {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--color-error);
+}
+
+.data {
+  font-family: var(--font-data);
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.numeric {
+  text-align: right !important;
+}
+
+.modifiers {
+  color: var(--color-ink-soft);
+}
+
+.marks {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding-inline: 0.3em;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  /* A hand-drawn circle is never quite level. */
+  transform: rotate(-4deg);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+a.mark:hover,
+a.mark:focus-visible {
+  transform: rotate(0deg) scale(1.12);
+}
+
+.mark[data-kind="error"] {
+  color: var(--color-error);
+}
+
+.mark[data-kind="negotiable"] {
+  color: var(--color-negotiable);
+}
+
+.margin {
+  padding: var(--space-6) var(--space-page) var(--space-8);
+  border-top: 1px dashed var(--color-rule);
+  background: var(--color-paper-shade);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  padding-left: var(--space-4);
+  border-left: 2px solid currentColor;
+  scroll-margin-top: var(--space-8);
+}
+
+.note[data-kind="error"] {
+  color: var(--color-error);
+}
+
+.note[data-kind="negotiable"] {
+  color: var(--color-negotiable);
+}
+
+.note:target {
+  background: var(--color-paper);
+  outline: 1px solid currentColor;
+  outline-offset: var(--space-2);
+}
+
+.noteHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.kind {
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.noteTitle {
+  margin-top: var(--space-2);
+  font-size: var(--text-lead);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.evidence,
+.noteAmount {
+  margin-top: var(--space-2);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+}
+
+.evidenceLabel {
+  font-family: var(--font-data);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.clear {
+  color: var(--color-clear);
+  font-style: italic;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 64rem) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  }
+
+  .margin {
+    border-top: 0;
+    border-left: 1px dashed var(--color-rule);
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (max-width: 40rem) {
+  .table th,
+  .table td {
+    padding: var(--space-2);
+  }
+
+  .table {
+    font-size: var(--text-small);
+  }
+}

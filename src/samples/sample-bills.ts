@@ -1,0 +1,59 @@
+import type { LineItem, ReferenceData } from "@/audit/types";
+
+/** A Bill as shown in the ledger. Everything here is synthetic. */
+export type SampleBill = Readonly<{
+  id: string;
+  name: string;
+  provider: string;
+  patient: string;
+  accountNumber: string;
+  statementDate: string;
+  lineItems: readonly LineItem[];
+}>;
+
+const VISIT_DATE = "2026-11-03";
+
+const lineItem = (id: string, code: string, label: string, amountCents: number, units = 1): LineItem => ({
+  id,
+  code,
+  label,
+  amountCents,
+  units,
+  modifiers: [],
+  serviceDate: VISIT_DATE,
+});
+
+const EMERGENCY_VISIT: readonly LineItem[] = [
+  lineItem("l1", "99284", "Emergency department visit", 184_500),
+  lineItem("l2", "71046", "Chest X-ray, two views", 41_200),
+  lineItem("l3", "85025", "Complete blood count", 9_800),
+  lineItem("l4", "80053", "Metabolic panel", 21_400),
+  lineItem("l5", "96374", "Injection into a vein", 38_900),
+  lineItem("l6", "J1885", "Ketorolac injection, per 15 mg", 6_400, 2),
+];
+
+export const SAMPLE_BILLS: readonly SampleBill[] = [
+  {
+    id: "duplicate",
+    name: "Emergency visit, one line billed twice",
+    provider: "Lakeshore General Hospital (sample)",
+    patient: "Jordan Avery (sample patient)",
+    accountNumber: "SAMPLE-0042",
+    statementDate: "2026-11-21",
+    lineItems: [...EMERGENCY_VISIT.slice(0, 3), lineItem("l3b", "85025", "Complete blood count", 9_800), ...EMERGENCY_VISIT.slice(3)],
+  },
+  {
+    id: "clean",
+    name: "Emergency visit, nothing to contest",
+    provider: "Lakeshore General Hospital (sample)",
+    patient: "Jordan Avery (sample patient)",
+    accountNumber: "SAMPLE-0041",
+    statementDate: "2026-11-21",
+    lineItems: EMERGENCY_VISIT,
+  },
+];
+
+export const DEFAULT_SAMPLE_BILL = SAMPLE_BILLS[0];
+
+/** Placeholder until the Reference Data snapshot arrives with the next Checks. */
+export const SAMPLE_REFERENCE_DATA: ReferenceData = { snapshotDate: "2026-10-01" };

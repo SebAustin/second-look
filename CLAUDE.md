@@ -1,3 +1,11 @@
+@AGENTS.md
+
+## Commands
+
+- `pnpm dev`: run the app at http://localhost:3000
+- `pnpm test`: run the audit module tests (`pnpm test:coverage` for coverage)
+- `pnpm typecheck`, `pnpm lint`, `pnpm build`
+
 ## Agent skills
 
 ### Issue tracker

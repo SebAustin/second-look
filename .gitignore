@@ -12,3 +12,10 @@
 node_modules/
 .next/
 .DS_Store
+
+# test output
+/coverage/
+*.tsbuildinfo
+next-env.d.ts
+/out/
+.vercel
