@@ -4,7 +4,7 @@
 
 **Blocked by:** 10, 12
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] README covers the problem, the four Checks, the architecture, run instructions and the three ADRs
 - [x] README states honestly what is unverified or out of scope
@@ -19,3 +19,4 @@
 - Not checked: a mobile screenshot was dropped because headless Chrome clipped it (the page itself was checked at 375 px earlier); the video script's timings are estimates and were not rehearsed.
 - Left for the team leader: upload the video, fill the lablab form from `form.md`, press Submit before Dec 13, 2026, 10:00 AM CST. The form has not been opened.
 - The demo video is rendered: `docs/submission/demo-video.mp4`, 2 min 4 s, recorded on the live site after the wording pass. Check frames were viewed; the voice-over itself was not listened to.
+- Submitted on Dec 12, 2026: https://lablab.build/ai-hackathons/agent-stack-48-ai-agents-hackathon/los-elegantes/second-look
